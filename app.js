@@ -41,7 +41,7 @@
     ds: { icon: '⇄', name: 'סריקה כפולה' }
   };
   var THEME_LABELS = { cream: 'פיקוד קרם', dark: 'מצב לילה', hybrid: 'מגרש היברידי' };
-  var DRILL_WINDOW_MS = 3000;
+  var DRILL_READ_MS = 6000;
   var DAY_MS = 86400000;
 
   // ===================== STATS ENGINE (real per-user data) =====================
@@ -298,7 +298,253 @@
         {key:'ב',label:'נסה מסירה ישרה דרך הצל', ok:false},
         {key:'ג',label:'החזק כדור בלי פתרון', ok:false}], why:{
           true:'נכון. מסירה אלכסונית עוקפת את צל הכיסוי ומגיעה לשחקן החופשי באמת.',
-          false:'מסירה ישרה דרך הצל נחסמת בקלות; החזקה בלי פתרון נותנת ללחץ לגדול.'} }
+          false:'מסירה ישרה דרך הצל נחסמת בקלות; החזקה בלי פתרון נותנת ללחץ לגדול.'} },
+      { text:'חלוץ יריב מבודד מולך 1 על 1, אין כיסוי מאחור.', opts:[
+        {key:'א',label:'האט, שמור מרחק והכריח אותו החוצה', ok:true},
+        {key:'ב',label:'הסתער על הכדור בגלישה', ok:false},
+        {key:'ג',label:'עמוד קפוא וחכה שיתקוף', ok:false}], why:{
+          true:'נכון. בלי כיסוי, עיכוב והכוונה החוצה מקטינים את הזווית וקונים זמן.',
+          false:'גלישה חושפת אותך לעקיפה; עמידה קפואה נותנת לו יוזמה מלאה.'} },
+      { text:'הכדור באוויר לעברך, חלוץ צמוד לגב שלך לקראת נגיחה.', opts:[
+        {key:'א',label:'קבע גוף לפניו והרחק נגיחה החוצה', ok:true},
+        {key:'ב',label:'קפוץ מוקדם בלי לחסום אותו', ok:false},
+        {key:'ג',label:'המתן שהכדור ינחת ואז תתמודד', ok:false}], why:{
+          true:'נכון. גוף בין החלוץ לכדור והרחקה החוצה מנטרלים את הסכנה.',
+          false:'קפיצה מוקדמת או המתנה לנחיתה נותנות לחלוץ יתרון על הכדור.'} },
+      { text:'הקבוצה עולה בקו הגנה גבוה; חלוץ יריב מזנק לעומק.', opts:[
+        {key:'א',label:'החזק את הקו והרם יד לתפוס נבדל', ok:true},
+        {key:'ב',label:'רדוף אחריו לבד ושבור את הקו', ok:false},
+        {key:'ג',label:'הסתובב וברח לכיוון השער', ok:false}], why:{
+          true:'נכון. קו מתואם לוכד את החלוץ בנבדל — לשבור אותו לבד הורס את המלכודת.',
+          false:'רדיפה בודדת שוברת את קו הנבדל; בריחה אחורה מזמינה מסירת עומק.'} },
+      { text:'קיבלת כדור והראשון שלך כבד; לוחץ קופץ עליך מיד.', opts:[
+        {key:'א',label:'הגן על הכדור עם הגוף וחפש איפוס', ok:true},
+        {key:'ב',label:'נסה להסתובב מהר למרות שאיבדת שליטה', ok:false},
+        {key:'ג',label:'בעט אקראית קדימה', ok:false}], why:{
+          true:'נכון. כשהראשון כבד, שמירת גוף על הכדור קונה שנייה לאיפוס בטוח.',
+          false:'סיבוב בלי שליטה או בעיטה אקראית מוסרים כדור באזור מסוכן.'} },
+      { text:'יש לך כדור ברגליים, קו מסירה נפתח ונסגר לסירוגין.', opts:[
+        {key:'א',label:'המתן חצי שנייה לזווית ואז מסור', ok:true},
+        {key:'ב',label:'מסור מיד לתוך הקו הסגור', ok:false},
+        {key:'ג',label:'ותר על המסירה וכדרר אחורה', ok:false}], why:{
+          true:'נכון. סבלנות של רגע לפתיחת הזווית שווה יותר ממסירה נחפזת.',
+          false:'מסירה לקו סגור נחתכת; נסיגה מוותרת על אופציה מתקדמת שנפתחת.'} },
+      { text:'התקפה מהירה נגדך, שני חלוצים מול שני בלמים.', opts:[
+        {key:'א',label:'עכב את נושא הכדור ושמור על השני בזווית עין', ok:true},
+        {key:'ב',label:'זנק לנושא הכדור ותשאיר את השני חופשי', ok:false},
+        {key:'ג',label:'סמן רק את השני והתעלם מהכדור', ok:false}], why:{
+          true:'נכון. עיכוב הכדור תוך שליטה בקו המסירה לשני שומר על האיזון 2 מול 2.',
+          false:'זינוק או סימון לא נכון פותחים מסירה קלה לחלוץ החופשי.'} },
+      { text:'לוחץ מגיע חזק; חבר פנוי קרוב אך צמוד לקו הצד.', opts:[
+        {key:'א',label:'מסור אליו רק אם תוכל להזין לרגל הרחוקה', ok:true},
+        {key:'ב',label:'מסור לרגל הקרובה לכיוון הקו', ok:false},
+        {key:'ג',label:'החזק ותן ללחץ להגיע', ok:false}], why:{
+          true:'נכון. ליד הקו, מסירה לרגל הרחוקה מרחיקה את הכדור מהלחץ ומהאאוט.',
+          false:'רגל קרובה לקו לוכדת אותו; החזקה מיותרת מזמינה איבוד.'} },
+      { text:'שוער מסר לך תחת לחץ מיידי של חלוץ.', opts:[
+        {key:'א',label:'נגיעה ראשונה מרחיקה מהחלוץ ואז החלט', ok:true},
+        {key:'ב',label:'עצור והמתן שהחלוץ יגיע', ok:false},
+        {key:'ג',label:'החזר מיד לשוער בנגיעה עיוורת', ok:false}], why:{
+          true:'נכון. נגיעה ראשונה שמרחיקה מהלוחץ פותחת זמן ומרחב להחלטה.',
+          false:'עצירה מזמינה חטיפה; החזרה עיוורת לשוער מסוכנת ליד השער.'} },
+      { text:'אתה מוביל את הכדור והמרחב לפניך פתוח לרוץ אליו.', opts:[
+        {key:'א',label:'המשך להוביל וקדם את הקו', ok:true},
+        {key:'ב',label:'עצור ומסור אחורה מחשש', ok:false},
+        {key:'ג',label:'שחרר כדור ארוך בלי צורך', ok:false}], why:{
+          true:'נכון. מרחב פתוח לפניך הוא הזמנה לשבור קו ולמשוך יריבים אליך.',
+          false:'עצירה או שחרור מיותר מוותרים על התקדמות בטוחה וחופשית.'} },
+      { text:'קרן לרעתך; אתה שומר אזור בקצה הרחבה.', opts:[
+        {key:'א',label:'שמור על מנח פתוח לראות כדור ויריב', ok:true},
+        {key:'ב',label:'הדבק מבט רק על החלוץ', ok:false},
+        {key:'ג',label:'רוץ פנימה לרחבה בלי משימה', ok:false}], why:{
+          true:'נכון. גוף פתוח שמאפשר לראות גם כדור וגם יריב הוא הבסיס להגנת אזור.',
+          false:'מבט על יריב בלבד או ריצה חסרת משימה פותחים את האזור שלך.'} },
+      { text:'לוחץ יחיד מגיע לאט; יש חבר פנוי קדימה בין הקווים.', opts:[
+        {key:'א',label:'הזמן את הלחץ בנגיעה ואז מסור פנימה', ok:true},
+        {key:'ב',label:'מסור מיד לפני שהלחץ קרוב', ok:false},
+        {key:'ג',label:'כדרר לצד בלי לנצל את החבר', ok:false}], why:{
+          true:'נכון. משיכת הלוחץ אלייך פותחת את קו המסירה לחבר בין הקווים.',
+          false:'מסירה מוקדמת מדי או כדרור לצד לא מנצלים את השחקן החופשי.'} },
+      { text:'איבדת שיווי משקל אחרי מאבק; הכדור מתגלגל חופשי בינך ליריב.', opts:[
+        {key:'א',label:'התאושש מהר וקבע גוף בין היריב לכדור', ok:true},
+        {key:'ב',label:'שלח רגל בגלישה נואשת', ok:false},
+        {key:'ג',label:'ותר ותן לו להגיע ראשון', ok:false}], why:{
+          true:'נכון. חזרה מהירה עם גוף חוסם היא הדרך הבטוחה לזכות בכדור חופשי.',
+          false:'גלישה נואשת או ויתור נותנים ליריב את הכדור בעמדה טובה.'} },
+      { text:'הקבוצה בהחזקה; אתה בלם עם כדור ואין לחץ בכלל.', opts:[
+        {key:'א',label:'קדם את הכדור בהובלה כדי למשוך לחץ', ok:true},
+        {key:'ב',label:'מסור צדדית שוב ושוב בלי להתקדם', ok:false},
+        {key:'ג',label:'בעט ארוך בלי סיבה', ok:false}], why:{
+          true:'נכון. כשאין לחץ, הובלה קדימה מכריחה יריב לצאת ומשחררת חבר.',
+          false:'מסירות צד עקרות או בעיטה ארוכה מוותרות על יתרון ההחזקה.'} },
+      { text:'חלוץ יורד לקבל לרגל בזמן שאתה עוקב אחריו מקרוב.', opts:[
+        {key:'א',label:'צא איתו רק עד גבול הכיסוי ואז מסור אחריות', ok:true},
+        {key:'ב',label:'עקוב אחריו לכל מקום בלי גבול', ok:false},
+        {key:'ג',label:'עזוב אותו לגמרי מיד', ok:false}], why:{
+          true:'נכון. יציאה מבוקרת עד גבול הכיסוי מונעת פתיחת בור מאחורי הקו.',
+          false:'מעקב בלי גבול נמשך מהמיקום; עזיבה מוקדמת נותנת לו לקבל חופשי.'} },
+      { text:'מסירה חתוכה מגיעה אליך גבוה וקשה לשליטה, לוחץ בדרך.', opts:[
+        {key:'א',label:'הרחק בנגיחה או בעיטה ראשונה לאזור בטוח', ok:true},
+        {key:'ב',label:'נסה להוריד ולשלוט תחת לחץ', ok:false},
+        {key:'ג',label:'תן לכדור לעבור ותקווה לטוב', ok:false}], why:{
+          true:'נכון. כדור קשה עם לחץ קרוב — הרחקה ראשונה לאזור בטוח עדיפה על סיכון.',
+          false:'ניסיון שליטה או נטישה של הכדור מזמינים חטיפה מסוכנת.'} },
+      { text:'יריב לוחץ אותך לכיוון הקו; יש לך רק מגע אחד לפני האאוט.', opts:[
+        {key:'א',label:'נגיעה שמובילה פנימה הרחק מהקו', ok:true},
+        {key:'ב',label:'נגיעה קדימה לאורך הקו לתוך האאוט', ok:false},
+        {key:'ג',label:'עצור והסתכן במאבק צמוד לקו', ok:false}], why:{
+          true:'נכון. נגיעה פנימה מרחיקה מהקו ופותחת מרחב במקום להיתקע.',
+          false:'נגיעה לאורך הקו מובילה לאאוט; עצירה צמודה מזמינה חטיפה.'} },
+      { text:'מתפתחת התקפה שקטה; החלוץ שלך מסמן מסירה לרגל הרחוקה.', opts:[
+        {key:'א',label:'שחרר מסירה מדויקת לרגל שהוא ביקש', ok:true},
+        {key:'ב',label:'מסור לרגל הלא נכונה מהר', ok:false},
+        {key:'ג',label:'התעלם מהסימן והחזק', ok:false}], why:{
+          true:'נכון. מסירה לרגל שהחלוץ סימן שומרת עליו פונה למרחב הנכון.',
+          false:'רגל שגויה מסבכת אותו; התעלמות מהסימן מבזבזת תנועה מתואמת.'} },
+      { text:'אתה אחרון בהגנה; חלוץ בורח לעומק אחרי מסירה ארוכה.', opts:[
+        {key:'א',label:'רוץ בקו איתו וכוון אותו לזווית צרה', ok:true},
+        {key:'ב',label:'נסה חטיפה בגלישה מאחור', ok:false},
+        {key:'ג',label:'קרא לעצירה והרם יד לנבדל שכבר עבר', ok:false}], why:{
+          true:'נכון. ריצה מלווה שמצמצמת זווית עדיפה כשאתה השחקן האחרון.',
+          false:'גלישה מאחור מסכנת בעבירה/עונשין; נבדל שכבר נשלל הוא הימור מסוכן.'} },
+      { text:'קיבלת כדור עם מרחב וזמן; שני קווי מסירה פתוחים — קצר בטוח וארוך פורץ.', opts:[
+        {key:'א',label:'בחר את הארוך הפורץ אם הוא מדויק וזמין', ok:true},
+        {key:'ב',label:'תמיד את הקצר הבטוח מתוך הרגל', ok:false},
+        {key:'ג',label:'המתן עד ששניהם ייסגרו', ok:false}], why:{
+          true:'נכון. כשיש זמן ומרחב, מסירה פורצת מדויקת מקדמת את המשחק משמעותית.',
+          false:'ברירת מחדל בטוחה תמיד או המתנה מוותרות על הזדמנות לפרוץ קווים.'} },
+      { text:'לוחץ בא מזווית שחוסמת רגל אחת שלך.', opts:[
+        {key:'א',label:'קבל והוצא לרגל הפתוחה בנגיעה אחת', ok:true},
+        {key:'ב',label:'נסה לשלוט דווקא ברגל החסומה', ok:false},
+        {key:'ג',label:'עצור והמתן שהזווית תשתנה', ok:false}], why:{
+          true:'נכון. שימוש ברגל הפתוחה מרחיק את הכדור מכיוון הלחץ מיד.',
+          false:'רגל חסומה מזמינה חטיפה; עצירה נותנת ללוחץ לסגור לגמרי.'} },
+      { text:'הכדור אצלך והיריב מיישם לחץ עם מלכודת צד מכוונת.', opts:[
+        {key:'א',label:'שבור את המלכודת בהעברה מהירה לצד ההפוך', ok:true},
+        {key:'ב',label:'המשך אל תוך הצד שאליו דוחפים אותך', ok:false},
+        {key:'ג',label:'החזק ותקווה שהמלכודת תתפרק', ok:false}], why:{
+          true:'נכון. העברה מהירה לצד ההפוך מנטרלת מלכודת צד מכוונת.',
+          false:'כניסה לצד המלכודת בדיוק מה שהם רוצים; החזקה סבילה נלכדת.'} },
+      { text:'קיבלת כדור בגובה הברך, קשה לשלוט, אין לחץ מיידי.', opts:[
+        {key:'א',label:'הורד ברוגע בנגיעה מגלגלת ואז שחק', ok:true},
+        {key:'ב',label:'בעט אותו ראשון בלי צורך', ok:false},
+        {key:'ג',label:'תן לו לעבור ולרדוף', ok:false}], why:{
+          true:'נכון. בלי לחץ, הורדה רגועה נותנת שליטה מלאה להמשך נקי.',
+          false:'בעיטה ראשונה מיותרת מוסרת החזקה; נטישה יוצרת מרדף מיותר.'} },
+      { text:'החלוץ עומד בין שני הבלמים; מסירת עומק מגיעה מהאגף.', opts:[
+        {key:'א',label:'צא לחתוך את קו המסירה לפני שהיא מגיעה', ok:true},
+        {key:'ב',label:'המתן שהחלוץ יקבל ואז תתמודד', ok:false},
+        {key:'ג',label:'רד אחורה ותן לו לפנות בנוחות', ok:false}], why:{
+          true:'נכון. קריאת מוקדמת של קו המסירה ויציאה לחתוך עוצרת את ההתקפה בזול.',
+          false:'המתנה או נסיגה נותנות לחלוץ לקבל ולפנות בעמדה מסוכנת.'} },
+      { text:'אתה עם הכדור; חבר מסמן ביד שהוא רוצה כדור לרגל, לא לעומק.', opts:[
+        {key:'א',label:'מסור לרגל ברמת קרקע כפי שביקש', ok:true},
+        {key:'ב',label:'שלח לעומק בניגוד לסימן', ok:false},
+        {key:'ג',label:'החזק ובטל את התנועה שלו', ok:false}], why:{
+          true:'נכון. תיאום עם סימן החבר שומר על הרצף וההחזקה.',
+          false:'התעלמות מהסימן שוברת את התנועה ומזמינה איבוד.'} },
+      { text:'הגנה נמוכה; שחקן יריב יורה מרחוק וחוסמים בדרך.', opts:[
+        {key:'א',label:'סגור זווית עם גוף ורגליים צמודות', ok:true},
+        {key:'ב',label:'זנק לגלישה מרחוק מדי', ok:false},
+        {key:'ג',label:'זוז הצידה ותן קו בעיטה נקי', ok:false}], why:{
+          true:'נכון. סגירת זווית עם גוף מקטינה את מסגרת השער ומגדילה סיכוי חסימה.',
+          false:'גלישה מוקדמת נעקפת; זזה הצידה פותחת קו בעיטה נקי לשער.'} },
+      { text:'קיבלת כדור עם פנים למגרש שלך; חבר קורא מאחורי הלחץ.', opts:[
+        {key:'א',label:'שחק קיר קצר וקבל בחזרה מעבר ללחץ', ok:true},
+        {key:'ב',label:'הסתובב לבד לתוך הלחץ', ok:false},
+        {key:'ג',label:'בעט אחורה ללא יעד', ok:false}], why:{
+          true:'נכון. משחק קיר קצר מעביר אתכם יחד מעבר לקו הלחץ בבטחה.',
+          false:'סיבוב בודד לתוך הלחץ מסוכן; בעיטה ללא יעד מוסרת כדור.'} },
+      { text:'התקפה יריבה מתה; יש רגע לצאת עם כדור ולבנות.', opts:[
+        {key:'א',label:'קח נגיעה קדימה ותתחיל התקפה מסודרת', ok:true},
+        {key:'ב',label:'החזק סטטי ותן ליריב להתארגן שוב', ok:false},
+        {key:'ג',label:'העף כדור ארוך לאיבוד', ok:false}], why:{
+          true:'נכון. יציאה מסודרת ברגע הרגוע מתחילה התקפה מעמדה טובה.',
+          false:'החזקה סטטית או בעיטה ארוכה מוותרות על יתרון הרגע השקט.'} },
+      { text:'לוחץ נצמד לגב שלך אבל השאיר רגל אחת פתוחה לפנייה.', opts:[
+        {key:'א',label:'פנה לצד הפתוח בנגיעת גוף מהירה', ok:true},
+        {key:'ב',label:'פנה דווקא לצד שהוא חוסם', ok:false},
+        {key:'ג',label:'עמוד ותן לו להחליט בשבילך', ok:false}], why:{
+          true:'נכון. קריאת הצד הפתוח ופנייה אליו מנצלות את חוסר האיזון שלו.',
+          false:'פנייה לצד החסום נחטפת; עמידה סבילה מוסרת יוזמה.'} },
+      { text:'כדור רוחב מסוכן חוצה מול השער שלך; חלוץ ממתין ברחוק.', opts:[
+        {key:'א',label:'הקדם והרחק את הרוחב לפני שהוא מגיע', ok:true},
+        {key:'ב',label:'שמור על החלוץ ותן לרוחב לעבור', ok:false},
+        {key:'ג',label:'עצור על הקו וצפה', ok:false}], why:{
+          true:'נכון. חיתוך אקטיבי של הרוחב המסוכן עדיף על תקווה שהחלוץ יחמיץ.',
+          false:'שמירה סבילה או צפייה נותנות לחלוץ להגיע ראשון לכדור מול השער.'} },
+      { text:'אתה בונה מהגנה; היריב מסמן לחץ אבל עוד לא זינק.', opts:[
+        {key:'א',label:'העבר את הכדור מהר לצד החלש של הלחץ', ok:true},
+        {key:'ב',label:'המתן שהלחץ יזנק ואז תחשוב', ok:false},
+        {key:'ג',label:'כדרר לתוך המקום שאליו הם מכוונים', ok:false}], why:{
+          true:'נכון. יוזמה מהירה לצד החלש מקדימה את הלחץ ומנצלת חוסר איזון.',
+          false:'המתנה נותנת להם להתארגן; כניסה לכיוונם נלכדת.'} },
+      { text:'שני חלוצים; אחד קרוב לכדור ואחד רץ לעומק מאחוריך.', opts:[
+        {key:'א',label:'תעדף את איום העומק ושמור על הקו', ok:true},
+        {key:'ב',label:'זנק לכדור הקרוב ותשכח מהעומק', ok:false},
+        {key:'ג',label:'עמוד באמצע בלי להחליט', ok:false}], why:{
+          true:'נכון. איום העומק מאחורי הקו מסוכן יותר — שמירה על הקו מנטרלת אותו.',
+          false:'זינוק לכדור הקרוב פותח את העומק; חוסר החלטה נכשל בשניהם.'} },
+      { text:'קיבלת כדור ברוגע; לוחץ יחיד עדיין רחוק שתי מסירות.', opts:[
+        {key:'א',label:'הרם ראש, סרוק ותכנן את המסירה הבאה', ok:true},
+        {key:'ב',label:'מסור מיד בלי להסתכל', ok:false},
+        {key:'ג',label:'הורד ראש וכדרר בלי כיוון', ok:false}], why:{
+          true:'נכון. כשיש זמן, סריקה מרימת-ראש נותנת את התמונה למסירה הנכונה.',
+          false:'מסירה עיוורת או כדרור בלי כיוון מבזבזים חלון רגוע ויקר.'} },
+      { text:'החלוץ מנסה למשוך אותך החוצה מהמבנה כדי לפתוח בור.', opts:[
+        {key:'א',label:'הישאר במבנה ומסור אחריות בהעברה', ok:true},
+        {key:'ב',label:'צא אחריו רחוק מהעמדה שלך', ok:false},
+        {key:'ג',label:'עזוב את המבנה כדי לרדוף כדור', ok:false}], why:{
+          true:'נכון. עמידה במבנה ותקשורת מונעות את הבור שהחלוץ מנסה לפתוח.',
+          false:'יציאה רחוקה בדיוק פותחת את הבור שהם רצו.'} },
+      { text:'מסירה אליך נחתכת חלקית ומגיעה איטית; יריב מזנק עליה.', opts:[
+        {key:'א',label:'הקדם אליה ונקה ראשון לפני שהוא מגיע', ok:true},
+        {key:'ב',label:'המתן שהיא תגיע אליך ברוגע', ok:false},
+        {key:'ג',label:'סמוך שהיא תתגלגל החוצה', ok:false}], why:{
+          true:'נכון. כדור איטי הוא מרוץ — הקדמה ונקיון ראשון מונעים חטיפה.',
+          false:'המתנה סבילה או הימור על התגלגלות מוסרים את הכדור ליריב שזינק.'} },
+      { text:'אתה מוביל לעבר קו האמצע; שני חברים פותחים זוויות שונות.', opts:[
+        {key:'א',label:'מסור לזה שיקבל פונה קדימה עם מרחב', ok:true},
+        {key:'ב',label:'מסור לזה שמסובב לגב שלו', ok:false},
+        {key:'ג',label:'החזק בין שניהם עד שייסגרו', ok:false}], why:{
+          true:'נכון. עדיפות למקבל שיכול לפנות קדימה שומרת על מומנטום ההתקדמות.',
+          false:'מסירה למי שגבו לשער מאטה; החזקה מהססת מאבדת את שתי הזוויות.'} },
+      { text:'לחץ אגרסיבי במסירה שלך אליך; חבר קורא לכדור אחד-נגיעה.', opts:[
+        {key:'א',label:'שחרר מיידית בנגיעה אחת לחבר הקורא', ok:true},
+        {key:'ב',label:'קח נגיעת שליטה מיותרת תחת הלחץ', ok:false},
+        {key:'ג',label:'הסתובב עם הכדור לתוך הלוחץ', ok:false}], why:{
+          true:'נכון. משחק נגיעה אחת מנצל את הלחץ הגבוה ומעביר אתכם דרכו.',
+          false:'נגיעה מיותרת מאבדת את התזמון; סיבוב לתוך הלחץ נחטף.'} },
+      { text:'הגנת אזור בקרן; כדור מוגבה מגיע לאזור שאתה שומר.', opts:[
+        {key:'א',label:'תקוף את הכדור בגובה הגבוה ביותר והרחק', ok:true},
+        {key:'ב',label:'המתן שהכדור ירד ותנסה להוריד', ok:false},
+        {key:'ג',label:'צא מהאזור לסמן שחקן אחר', ok:false}], why:{
+          true:'נכון. תקיפת הכדור בנקודה הגבוהה מרחיקה סכנה לפני שחלוץ מגיע.',
+          false:'המתנה או נטישת האזור מזמינות נגיחה יריבה חופשית.'} },
+      { text:'יש לך כדור עם גב ללחץ; חבר מאחוריך צועק "פנוי, הסתובב".', opts:[
+        {key:'א',label:'בטח בקריאה, הסתובב מהר ונצל את המרחב', ok:true},
+        {key:'ב',label:'התעלם ומסור אחורה מחשש', ok:false},
+        {key:'ג',label:'עצור ובדוק לבד לאט', ok:false}], why:{
+          true:'נכון. אמון בתקשורת חבר שרואה את התמונה פותח פנייה מהירה למרחב.',
+          false:'התעלמות או בדיקה איטית מבזבזות את החלון שהחבר זיהה.'} },
+      { text:'החלוץ נצמד אליך לפני שהכדור בכלל בדרך אליך.', opts:[
+        {key:'א',label:'זוז מוקדם כדי לברוא זווית קבלה נקייה', ok:true},
+        {key:'ב',label:'עמוד קפוא וקבל צמוד אליו', ok:false},
+        {key:'ג',label:'ותר על הקבלה לגמרי', ok:false}], why:{
+          true:'נכון. תנועה מוקדמת לזווית פותחת קבלה נקייה הרחק מהצמידות.',
+          false:'קבלה צמודה תחת גוף נחטפת; ויתור על הקבלה מוותר על הבנייה.'} },
+      { text:'קונטרה מהירה; אתה לבד מול נושא כדור וחבר עוד רחוק.', opts:[
+        {key:'א',label:'עכב, האט את הקצב וקנה זמן לחזרת החברים', ok:true},
+        {key:'ב',label:'זנק לחטיפה מיד', ok:false},
+        {key:'ג',label:'סגת עד השער בלי לעכב כלל', ok:false}], why:{
+          true:'נכון. עיכוב מבוקר קונה שניות יקרות עד שהמספרים מתאזנים.',
+          false:'זינוק נעקף בקלות; נסיגה בלי עיכוב מזמינה יריב לרוץ עד השער.'} },
+      { text:'אתה בונה; היריב חוסם מרכז אבל השאיר בלם-לבלם פתוח.', opts:[
+        {key:'א',label:'העבר לבלם השני כדי להזיז את הבלוק', ok:true},
+        {key:'ב',label:'נסה בכוח דרך המרכז החסום', ok:false},
+        {key:'ג',label:'בעט ארוך בלי לנצל את הפתח', ok:false}], why:{
+          true:'נכון. מסירה בין הבלמים מזיזה את הבלוק היריב ופותחת קווים חדשים.',
+          false:'כוח דרך מרכז חסום נחטף; בעיטה ארוכה מוותרת על שליטה.'} }
     ];
   }
 
@@ -312,7 +558,7 @@
     profile: null,
     profileExists: false,
     calSel: [1, 1, 1],
-    dPhase: 'idle', dRep: 1, dStreak: 0, dTimeLeft: 0, dScenario: 0, dResult: null, dOppNear: false, dDecTime: 0,
+    dPhase: 'idle', dRep: 1, dStreak: 0, dTimeLeft: 0, dScenario: 0, dResult: null, dOppNear: false, dDecTime: 0, dQueue: null, dAnswerStart: 0, dOptOrder: [0, 1, 2],
     dSessCorrect: 0, dSessReps: 0, dSessTimes: [],
     sPhase: 'idle', sRep: 1, sDots: [], sRed: 0, sFreeSide: 'Left', sAnswered: null, sQType: 0,
     sSessCorrect: 0, sSessReps: 0,
@@ -539,30 +785,47 @@
   // ===================== DRILL =====================
   function buildDrill() {
     var scen = scenarios()[state.dScenario];
-    var win = DRILL_WINDOW_MS;
-    var timerPct = state.dPhase === 'running' ? Math.max(0, (state.dTimeLeft / win) * 100) : (state.dPhase === 'idle' ? 100 : 0);
-    var timerSeconds = state.dPhase === 'running' ? (state.dTimeLeft / 1000).toFixed(1) : (win / 1000).toFixed(1);
+    var readMs = DRILL_READ_MS;
+    var reading = state.dPhase === 'read';
+    var answering = state.dPhase === 'answer';
+    var timerPct = reading ? Math.max(0, (state.dTimeLeft / readMs) * 100) : (state.dPhase === 'idle' ? 100 : 0);
+    var timerSeconds = reading ? (state.dTimeLeft / 1000).toFixed(1) : '0.0';
     var timerColor = timerPct > 50 ? 'var(--accent)' : (timerPct > 25 ? '#E0A93A' : '#E05555');
-    var oppNear = state.dOppNear;
-    var oppLeft = state.dPhase === 'running' ? (oppNear ? 52 : 78) : 78;
-    var oppTop = state.dPhase === 'running' ? (oppNear ? 44 : 14) : 14;
 
-    var optsHtml = scen.opts.map(function (o, i) {
-      var opacity = 1;
-      if (state.dPhase === 'result' && state.dResult && !state.dResult.timeout) {
-        opacity = (o.ok || state.dResult.pick === i) ? 1 : 0.4;
-      }
-      return '<button class="pr-decision-btn" style="opacity:' + opacity + '" data-action="pick" data-i="' + i + '"><span class="key">' + o.key + '</span>' + o.label + '</button>';
-    }).join('');
+    // pitch layout varies per scenario so the picture isn't identical every rep
+    var v = (state.dScenario * 37) % 100;
+    var fromLeft = (state.dScenario % 2) === 0;
+    var oppNear = state.dOppNear;
+    var oppFarL = fromLeft ? 14 : 82, oppNearL = fromLeft ? 40 : 58;
+    var oppLeft = reading ? (oppNear ? oppNearL : oppFarL) : (state.dPhase === 'idle' ? oppFarL : oppNearL);
+    var oppTop = reading ? (oppNear ? 46 : 12) : (state.dPhase === 'idle' ? 12 : 46);
+    var mateLeft = 22 + (v % 56);
+    var mateTop = 24 + ((state.dScenario * 53) % 40);
+
+    // Options only after the 6-second read window; unlimited time to answer.
+    var optsHtml = '';
+    var KEYS = ['א', 'ב', 'ג', 'ד'];
+    if (answering || state.dPhase === 'result') {
+      var order = (state.dOptOrder && state.dOptOrder.length === scen.opts.length) ? state.dOptOrder : scen.opts.map(function (_, i) { return i; });
+      optsHtml = order.map(function (origIdx, pos) {
+        var o = scen.opts[origIdx];
+        var opacity = 1;
+        if (state.dPhase === 'result' && state.dResult) {
+          opacity = (o.ok || state.dResult.pick === origIdx) ? 1 : 0.4;
+        }
+        return '<button class="pr-decision-btn" style="opacity:' + opacity + '" data-action="pick" data-i="' + origIdx + '"><span class="key">' + KEYS[pos] + '</span>' + o.label + '</button>';
+      }).join('');
+    } else if (reading) {
+      optsHtml = '<div style="text-align:center;color:var(--dim);font-size:13px;padding:14px 0">קרא את המצב… ההחלטות יופיעו מיד</div>';
+    }
 
     var overlayHtml = '';
     if (state.dPhase === 'idle') {
-      overlayHtml = '<div class="pr-overlay pr-overlay-idle"><h3>קרא את הלחץ. החלט מהר.</h3><p>יריב מתקרב. בחר את האפשרות הנכונה לפני שהזמן נגמר.</p><button class="pr-btn pr-btn-primary" data-action="startDrill">התחל תרגיל</button></div>';
+      overlayHtml = '<div class="pr-overlay pr-overlay-idle"><h3>קרא את הלחץ. ואז החלט.</h3><p>המצב יוצג ל-6 שניות. אחר כך יופיעו ההחלטות — בחר את הנכונה, ללא הגבלת זמן.</p><button class="pr-btn pr-btn-primary" data-action="startDrill">התחל תרגיל</button></div>';
     } else if (state.dPhase === 'result') {
       var r = state.dResult;
       var icon, title, explain, bg;
-      if (r.timeout) { icon = '✗'; title = 'איטי מדי'; explain = 'הלחץ הגיע לפני שהחלטת. סרוק מוקדם יותר כדי שהתמונה תהיה מוכנה כשהכדור מגיע.'; bg = 'rgba(224,85,85,.92)'; }
-      else if (r.ok) { icon = '✓'; title = 'החלטה טובה'; explain = scen.why['true']; bg = 'rgba(76,175,112,.94)'; }
+      if (r.ok) { icon = '✓'; title = 'החלטה טובה'; explain = scen.why['true']; bg = 'rgba(76,175,112,.94)'; }
       else { icon = '✗'; title = 'לא האפשרות הטובה ביותר'; explain = scen.why['false']; bg = 'rgba(224,85,85,.92)'; }
       var nextLabel = state.dRep >= 8 ? 'סיים סשן' : 'חזרה הבאה';
       overlayHtml = '<div class="pr-overlay pr-overlay-result" style="background:' + bg + '">' +
@@ -571,6 +834,12 @@
         '<button data-action="nextRep">' + nextLabel + '</button></div>';
     }
 
+    var caption = reading ? ('חזרה ' + state.dRep + ' / 8 · קרא את המצב · ' + timerSeconds + 'ש\'')
+      : (answering ? ('חזרה ' + state.dRep + ' / 8 · בחר את ההחלטה') : ('חזרה ' + state.dRep + ' / 8'));
+    var situationHtml = (state.dPhase !== 'idle')
+      ? '<div class="pr-drill-situation">' + esc(scen.text) + '</div>'
+      : '';
+
     return '' +
       '<div class="pr-mini-top">' +
       '<div class="pr-mini-back" data-action="go" data-screen="train">›</div>' +
@@ -578,10 +847,11 @@
       (state.dStreak > 0 ? '<div class="pr-mini-badge">×' + state.dStreak + '</div>' : '<div class="pr-mini-spacer"></div>') +
       '</div>' +
       '<div class="pr-timer-track"><div class="pr-timer-fill" style="width:' + timerPct + '%;background:' + timerColor + '"></div></div>' +
-      '<div class="pr-mini-caption">חזרה ' + state.dRep + ' / 8 · ' + timerSeconds + 'ש\'</div>' +
+      '<div class="pr-mini-caption">' + caption + '</div>' +
+      situationHtml +
       '<div class="pr-pitch">' +
       '<div class="pr-pitch-lines-a"></div><div class="pr-pitch-lines-b"></div><div class="pr-pitch-lines-c"></div><div class="pr-pitch-mid"></div>' +
-      '<div class="pr-dot pr-teammate"></div>' +
+      '<div class="pr-dot pr-teammate" style="left:' + mateLeft + '%;top:' + mateTop + '%"></div>' +
       '<div class="pr-dot pr-keeper"></div><div class="pr-keeper-label">שוער</div>' +
       '<div class="pr-dot pr-you"></div><div class="pr-you-label">אתה</div>' +
       '<div class="pr-dot pr-opponent" style="left:' + oppLeft + '%;top:' + oppTop + '%"></div>' +
@@ -590,36 +860,46 @@
       '<div class="pr-decision-list">' + optsHtml + '</div>';
   }
 
+  // Draw scenarios without repeats within a session (reshuffle when the queue empties).
+  function nextScenarioIdx() {
+    if (!state.dQueue || !state.dQueue.length) {
+      var idxs = scenarios().map(function (_, i) { return i; });
+      for (var i = idxs.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+      state.dQueue = idxs;
+    }
+    return state.dQueue.shift();
+  }
   function startDrill() {
     clearInterval(timers.drill);
-    var win = DRILL_WINDOW_MS;
-    var scenIdx = Math.floor(Math.random() * scenarios().length);
-    state.dPhase = 'running'; state.dTimeLeft = win; state.dScenario = scenIdx; state.dResult = null; state.dOppNear = false;
+    var readMs = DRILL_READ_MS;
+    var scenIdx = nextScenarioIdx();
+    var order = scenarios()[scenIdx].opts.map(function (_, i) { return i; });
+    for (var k = order.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)); var t = order[k]; order[k] = order[j]; order[j] = t; }
+    state.dOptOrder = order;
+    state.dPhase = 'read'; state.dTimeLeft = readMs; state.dScenario = scenIdx; state.dResult = null; state.dOppNear = false;
     render();
     requestAnimationFrame(function () { state.dOppNear = true; render(); });
     var start = Date.now();
     timers.drill = setInterval(function () {
-      var left = win - (Date.now() - start);
-      if (left <= 0) { clearInterval(timers.drill); drillTimeout(); }
+      var left = readMs - (Date.now() - start);
+      if (left <= 0) { clearInterval(timers.drill); enterAnswerPhase(); }
       else { state.dTimeLeft = left; render(); }
     }, 50);
   }
-  function beginDrillSession() {
-    state.dSessCorrect = 0; state.dSessReps = 0; state.dSessTimes = [];
-    startDrill();
-  }
-  function drillTimeout() {
-    state.dPhase = 'result'; state.dResult = { ok: false, timeout: true }; state.dStreak = 0; state.dDecTime = (DRILL_WINDOW_MS / 1000).toFixed(2);
-    state.dSessReps += 1;
+  function enterAnswerPhase() {
+    clearInterval(timers.drill);
+    state.dPhase = 'answer'; state.dTimeLeft = 0; state.dAnswerStart = Date.now();
     render();
   }
+  function beginDrillSession() {
+    state.dSessCorrect = 0; state.dSessReps = 0; state.dSessTimes = []; state.dQueue = null;
+    startDrill();
+  }
   function pickOption(i) {
-    if (state.dPhase !== 'running') return;
-    clearInterval(timers.drill);
-    var win = DRILL_WINDOW_MS;
+    if (state.dPhase !== 'answer') return;
     var scen = scenarios()[state.dScenario];
     var ok = scen.opts[i].ok;
-    var dec = ((win - state.dTimeLeft) / 1000).toFixed(2);
+    var dec = ((Date.now() - state.dAnswerStart) / 1000).toFixed(2);
     state.dPhase = 'result'; state.dResult = { ok: ok, pick: i }; state.dStreak = ok ? state.dStreak + 1 : 0; state.dDecTime = dec;
     state.dSessReps += 1;
     if (ok) state.dSessCorrect += 1;

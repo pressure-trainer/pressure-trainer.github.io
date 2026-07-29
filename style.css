@@ -193,6 +193,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .pr-timer-track { margin: 6px 22px 0; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
 .pr-timer-fill { height: 100%; border-radius: 4px; transition: width .05s linear; }
 .pr-mini-caption { text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--dim); margin-top: 8px; }
+.pr-drill-situation { margin-top: 12px; padding: 13px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; font-size: 15px; font-weight: 700; line-height: 1.5; text-align: center; color: var(--ink); }
 .pr-pitch { flex: 1; position: relative; margin: 12px 18px; border-radius: 16px; overflow: hidden; background: var(--pitch-bg); border: 1px solid var(--line); }
 .pr-pitch-lines-a { position: absolute; left: 8%; right: 8%; top: 8%; bottom: 8%; border: 2px solid var(--pitch-line); border-bottom: none; opacity: .5; }
 .pr-pitch-lines-b { position: absolute; left: 30%; right: 30%; top: 8%; height: 34%; border: 2px solid var(--pitch-line); border-top: none; opacity: .5; }
