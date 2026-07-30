@@ -1204,7 +1204,7 @@
     }).join('');
 
     return '' +
-      '<div class="pr-profile-header"><div class="pr-avatar">' + initials + '</div>' +
+      '<div class="pr-profile-header"><div class="pr-avatar">' + esc(initials) + '</div>' +
       '<div><div class="pr-profile-name">' + esc(fullName) + '</div><div class="pr-profile-team">' + esc(team) + '</div>' +
       '<div class="pr-profile-role-pill">' + ROLE_LABELS[role] + '</div></div></div>' +
       '<div class="pr-profile-stats">' +
