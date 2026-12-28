@@ -28,6 +28,8 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   } catch(e){}
   history.replaceState(null, "", location.pathname + location.search);
 })();
+// צבע הליגה כבר מהרגע הראשון, בלי הבהוב
+try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.getItem("pressure.team")) || {}).n || 0); } catch(e){}
 </script>
 <meta name="theme-color" content="#1D4535">
 <meta name="robots" content="noindex">
@@ -49,6 +51,17 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   --chalk:#F2EFE6; --chalk-muted:#C5CFC3; --marker:#FFD23F; --on-marker:#1D2A12;
   --away:#F08A4B; --dash:2px dashed rgba(242,239,230,.55);
 }
+/* הלוח מקבל את צבעי הליגה. הצהוב של "אתה" ושל הכפתורים לא משתנה אף פעם */
+html[data-lg="1"]{--board:#1B3E4C; --board-2:#214B5B; --board-dark:#15323E}
+html[data-lg="2"]{--board:#1A2F55; --board-2:#213A67; --board-dark:#142544}
+html[data-lg="3"]{--board:#24262E; --board-2:#2F323C; --board-dark:#1A1C22}
+html[data-lg="4"]{--board:#17286B; --board-2:#1E3382; --board-dark:#111F56}
+#s-home .head{position:relative;isolation:isolate;align-items:flex-end;min-height:118px;margin-bottom:4px}
+.club-top{position:absolute;z-index:-1;inset:calc(-16px - env(safe-area-inset-top,0px)) -16px -16px;overflow:hidden;pointer-events:none}
+.club-top canvas{position:absolute;left:0;bottom:-26%;width:100%;height:auto;min-height:126%;object-fit:cover}
+.club-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,14,20,.18),rgba(8,14,20,.34) 52%,var(--board) 100%)}
+#s-home .head h1,#s-home .head p{text-shadow:0 1px 6px rgba(0,0,0,.75)}
+#s-home .head .muted{color:var(--chalk)}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{margin:0;min-height:100%;background:var(--board);color:var(--chalk);
@@ -614,7 +627,7 @@ a.secondary{color:inherit;text-decoration:none}
           <div class="muted" id="dailyMeta"></div>
         </div>
         <svg width="96" height="120" viewBox="0 0 96 120" aria-hidden="true" style="flex-shrink:0">
-          <rect x="1" y="1" width="94" height="118" rx="4" fill="#1D4535" stroke="rgba(242,239,230,.5)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <rect x="1" y="1" width="94" height="118" rx="4" style="fill:var(--board)" stroke="rgba(242,239,230,.5)" stroke-width="1.5" stroke-dasharray="4 4"/>
           <g fill="none" stroke="rgba(242,239,230,.6)" stroke-width="1.2"><line x1="6" y1="60" x2="90" y2="60"/><circle cx="48" cy="60" r="11"/><rect x="26" y="96" width="44" height="23"/></g>
           <path d="M40 86 L72 68" stroke="#FFD23F" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
           <circle cx="40" cy="86" r="6" fill="#FFD23F" stroke="#1D2A12" stroke-width="1.5"/><circle cx="72" cy="68" r="5" fill="#F2EFE6"/>
@@ -1008,6 +1021,7 @@ function staticTexts(){
 var SCREENS = ["team","league","lgForm","testIntro","testEnd","q","send","modeEnd","splash","onboard","calibIntro","calibResult","waitlist","home","progress","profile","dev","review","play","summary","warmupDone","match"];
 var TABBED = {home:1, progress:1, profile:1};
 function nav(name){
+  clubTheme();
   if (name !== "play") clubHush();
   SCREENS.forEach(function(s){ el("s-" + s).hidden = s !== name; });
   var tabbed = !!TABBED[name];
@@ -1349,7 +1363,8 @@ function renderHome(){
   var hr = new Date().getHours();
   var greet = hr < 12 ? "home.morning" : hr < 17 ? "home.noon" : "home.evening";
   el("hHello").textContent = t(greet, {name:profile.name});
-  el("hDate").textContent = new Date().toLocaleDateString("he-IL", {weekday:"long", day:"numeric", month:"long"});
+  el("hDate").textContent = new Date().toLocaleDateString("he-IL", {weekday:"long", day:"numeric", month:"long"}) + " · " + teamName(clubLevel());
+  clubTop();
   var tr = trainDays(), st = streakNow(), best = streakBest(), done = !!tr[today()];
   el("badgeNum").textContent = st;
   el("badge").setAttribute("aria-label", t("ui.streakAria", {n:st}));
@@ -1793,6 +1808,21 @@ var TURF = [["#4A5B38", "#46573A"], ["#28583F", "#24533F"], ["#275E42", "#215239
 function clubLevel(){ var s = store.get("team", null); return s ? s.n : 0; }
 function clubPlay(){ return session && session.kind === "trial" && session.match ? session.match.to : clubLevel(); }   // המבחן משוחק כבר באצטדיון הבא
 function clubKit(){ return KITS[clubPlay()]; }
+var CLUB_BOARD = ["#1D4535", "#1B3E4C", "#1A2F55", "#24262E", "#17286B"];
+function clubTheme(){          // צבע הלוח בכל המסכים. במבחן עלייה כבר של הליגה הבאה
+  var l = String(clubPlay()), root = document.documentElement, m = document.querySelector('meta[name="theme-color"]'), b = document.getElementById("sbBack");
+  if (root.getAttribute("data-lg") === l && m.content === CLUB_BOARD[l]) return;
+  root.setAttribute("data-lg", l); m.content = CLUB_BOARD[l];
+  if (b){ var g = b.getContext("2d"); g.fillStyle = CLUB_BOARD[l]; g.fillRect(0, 0, 1, 1); }
+}
+function clubTop(){            // האצטדיון של הליגה מאחורי הברכה בבית
+  var head = document.querySelector("#s-home .head"), old = head.querySelector(".club-top"), l = clubLevel(), box, c;
+  if (old && old.l === l) return;
+  if (old) old.remove();
+  box = h("div", "club-top"); box.l = l; box.setAttribute("aria-hidden", "true");
+  c = h("canvas"); c.width = 960; c.height = 600; var g = c.getContext("2d"); g.scale(1.5, 1.5); drawStadium(g, l);
+  box.appendChild(c); head.insertBefore(box, head.firstChild);
+}
 function drawTurf(){          // הרקע לא זז, אז מציירים אותו פעם אחת
   var l = clubPlay(), q = canvas.width / W, key = [l, W, H, PX, VL, VT, VB, q].join();
   if (!turf || turf.key !== key){
@@ -1808,6 +1838,15 @@ function drawTurf(){          // הרקע לא זז, אז מציירים אות�
       if (l){ g.fillStyle = "#101A28"; if (e[0] < 0) g.fillRect(0, Math.max(0, e[1] - depth * step), W, Math.min(e[1], depth * step)); else g.fillRect(0, e[1], W, depth * step); g.fillStyle = l > 2 ? "#FFD23F" : "#8FA3B8"; for (i = 0; i < W; i += 54) g.fillRect(i + 6, e[1] - (e[0] < 0 ? 0 : 3), 30, 3); }
       for (j = 0; j < depth; j++){ var yy = e[1] + e[0] * (j + .8) * step; if (yy < -step || yy > H + step) break;
         for (i = 0; i < W + step; i += step){ if (r() > [.3, .55, .85, .96, 1][l]) continue; g.globalAlpha = .5; g.fillStyle = l === 4 ? (Math.floor(i / (step * 6)) % 2 ? KITS[4].c : KITS[4].d) : crowdColor(l, r); g.beginPath(); g.arc(i + (j % 2) * step / 2, yy, step * .33, 0, 7); g.fill(); } }
+      g.globalAlpha = 1; });
+    // יציעים לאורך הקווים, משני הצדדים
+    [[-1, x0], [1, x1]].forEach(function(e){
+      var out = e[0] < 0 ? e[1] : W - e[1], sx = Math.max(5, PX * .0165), n = Math.ceil(out / sx) + 1, i, j; if (out < 4) return;
+      function strip(from, w, col){ g.fillStyle = col; g.fillRect(e[0] < 0 ? e[1] - from - w : e[1] + from, 0, w, H); }
+      if (!l){ strip(3, 1, "rgba(230,230,220,.55)"); g.fillStyle = "rgba(230,230,220,.55)"; for (j = 0; j < H; j += 26) g.fillRect((e[0] < 0 ? e[1] - 5 : e[1] + 2), j, 3, 3); }
+      else { strip(0, out + 2, "#101A28"); g.fillStyle = l > 2 ? "#D5DCE6" : "#8FA3B8"; for (j = 4; j < H; j += 54) g.fillRect(e[0] < 0 ? e[1] - 3 : e[1], j, 3, 30); }
+      for (i = 0; i < n; i++) for (j = 0; j < H + sx; j += sx){ if (r() > [.09, .55, .85, .96, 1][l]) continue;
+        g.globalAlpha = .62; g.fillStyle = l === 4 ? (Math.floor(j / (sx * 6)) % 2 ? KITS[4].c : KITS[4].d) : crowdColor(l, r); g.beginPath(); g.arc(e[1] + e[0] * (l ? 6 : 9) + e[0] * i * sx, j + (i % 2) * sx / 2, sx * .34, 0, 7); g.fill(); }
       g.globalAlpha = 1; });
     if (l > 1) [[0, 0], [W, 0], [0, H], [W, H]].forEach(function(p){ var R = W * .75, a = g.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); a.addColorStop(0, "rgba(255,246,205," + [0, 0, .1, .13, .17][l] + ")"); a.addColorStop(1, "rgba(255,246,205,0)"); g.fillStyle = a; g.fillRect(0, 0, W, H); });
   }
@@ -1840,12 +1879,12 @@ function clubSound(file, vol){   // הקלטות הקהל שכבר יש לנו �
 function clubHush(){ if (clubSnd){ try { clubSnd.pause(); } catch(e){} clubSnd = null; } }
 
 // ---------- הקבוצה: רצף מביא הזמנה למבחן, והמבחן מעלה. בכל קבוצה יש פחות זמן להחליט. אף פעם לא יורדים ----------
-var TEAM_SECS = [5, 4.5, 4, 3.5, 3], TEAM_DAYS = [3, 5, 7, 10], TEAM_AGAIN = 3, TEAM_COUNT = 10, TEAM_PASS = 7;
+var TEAM_SECS = [5, 4.5, 4, 3.5, 3], TEAM_DAYS = [3, 7, 10, 14], TEAM_DAYS_OLD = [3, 5, 7, 10], TEAM_AGAIN = 3, TEAM_COUNT = 10, TEAM_PASS = 7;
 function teamSave(st){ store.set("team", st); }
 function teamNow(){
-  var st = store.get("team", null) || {n:0, from:null, fail:false, inv:false, run:null}, days = [], need = 0;
+  var st = store.get("team", null) || {n:0, from:null, fail:false, inv:false, run:null}, days = [], need = 0, was = store.get("teamRule", 0) !== 2;   // פעם אחת אחרי העדכון: מי שכבר השלים את הרצף הישן מקבל את ההזמנה שלו
   if (st.n < TEAM_DAYS.length && !st.inv && !st.run){
-    need = st.fail ? TEAM_AGAIN : TEAM_DAYS[st.n];
+    need = st.fail ? TEAM_AGAIN : (was ? TEAM_DAYS_OLD : TEAM_DAYS)[st.n];
     Object.keys(trainDays()).filter(function(k){ return !st.from || dayGap(st.from, k) > 0; })
       .sort(function(a, b){ return dayDate(a) - dayDate(b); }).forEach(function(k){
         if (st.inv) return;
@@ -1855,6 +1894,7 @@ function teamNow(){
     if (st.inv) teamSave(st);                                                  // הזמנה שהגיעה נשארת, גם אם הרצף נשבר
     else if (days.length && dayGap(days[days.length - 1], today()) > 1) days = [];
   }
+  if (was){ store.set("teamRule", 2); if (store.get("teamRule", 0) === 2) return teamNow(); }
   return {st:st, n:st.n, open:!!(st.inv || st.run), top:st.n >= TEAM_DAYS.length, run:days.length, need:need};
 }
 function teamName(n){ return t("team.n" + n); }
@@ -3862,7 +3902,7 @@ function layoutWide(st){
   fit(st);
 }
 // מכניס ל־W על H את כל הרוחב ואת קטע המגרש של התרחיש. גובה שנשאר: קודם עד השער שלנו, אחר כך הצד השני, ואז דשא
-var SPAN_X = 1.03, TOP = -0.035, BOTTOM = 1.045;
+var SPAN_X = 1.1, TOP = -0.035, BOTTOM = 1.045;
 function frame(){
   PX = Math.min(W / SPAN_X, H / (VB - VT) * 68 / 105);
   VL = 0.5 - W / PX / 2; VR = 1 - VL;
@@ -3929,6 +3969,7 @@ function label(text, x, y, color){
   ctx.font = "700 " + Math.round(R0 * 1.25) + "px Assistant, system-ui, sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "bottom";
   try { ctx.direction = "rtl"; } catch(e){}
+  var half = ctx.measureText(text).width / 2 + 3; x = Math.max(half, Math.min(W - half, x));
   ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)";
   ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
   ctx.restore();
