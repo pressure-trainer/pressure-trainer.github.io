@@ -1,0 +1,3260 @@
+{
+  "scenarios": [
+    {
+      "id": "cb-01",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "followUp": true,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-02",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-03",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "cb-04",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "cb-05",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-06",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-07",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-08",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-09",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-10",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-11",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-12",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "cb-13",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-14",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "cb-15",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "cb-16",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-17",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-18",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-19",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-20",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross",
+        "duel"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-m1",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-m2",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-m3",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-m4",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "dm-01",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-02",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "followUp": true,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "calm",
+        "long"
+      ]
+    },
+    {
+      "id": "dm-03",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-04",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "followUp": true,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-05",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-06",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-07",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-08",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-09",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-10",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-11",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "calm",
+        "long"
+      ]
+    },
+    {
+      "id": "dm-12",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-13",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-14",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-15",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-16",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-17",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-18",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-19",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-20",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-m1",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-m2",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-m3",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-m4",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "fb-01",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "followUp": true,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "up",
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-02",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "followUp": true,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-03",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-04",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "up"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "fb-05",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-06",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-07",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-08",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-09",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "up",
+        "inside"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "fb-10",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "up"
+      ]
+    },
+    {
+      "id": "fb-11",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "up"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "fb-12",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-13",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-14",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-15",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "run"
+      ],
+      "styles": [
+        "up",
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-16",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-17",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-18",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "up",
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-19",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "duel"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-20",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-m1",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-m2",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 3,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-m3",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-m4",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "cb-21",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-22",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "dm-21",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-22",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "fb-21",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-22",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "cb-23",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-24",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-25",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-26",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-27",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-28",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-29",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-30",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "cb-31",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "duel"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-32",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-33",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-34",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cb-35",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "build"
+      ]
+    },
+    {
+      "id": "cb-36",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-m5",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 2,
+      "styles": [
+        "read"
+      ]
+    },
+    {
+      "id": "cb-m6",
+      "position": "CB",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "dm-23",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-24",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-25",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "defend"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-26",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-27",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-28",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm",
+        "long"
+      ]
+    },
+    {
+      "id": "dm-29",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-30",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-31",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-32",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-33",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-34",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-35",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ],
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "dm-36",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm",
+        "long"
+      ]
+    },
+    {
+      "id": "dm-m5",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 2,
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "dm-m6",
+      "position": "DM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "shield"
+      ]
+    },
+    {
+      "id": "fb-23",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-24",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-25",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition",
+        "duel"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-26",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "run"
+      ],
+      "styles": [
+        "up"
+      ]
+    },
+    {
+      "id": "fb-27",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving",
+        "run"
+      ],
+      "styles": [
+        "up",
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-28",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-29",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-30",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "up"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "fb-31",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-32",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-33",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "fb-34",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving",
+        "run"
+      ],
+      "styles": [
+        "up",
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-35",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-36",
+      "position": "FB",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "cross"
+      ],
+      "styles": [
+        "inside"
+      ]
+    },
+    {
+      "id": "fb-m5",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "fb-m6",
+      "position": "FB",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "wall"
+      ]
+    },
+    {
+      "id": "wg-01",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-02",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-03",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "in",
+        "line",
+        "magic"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "wg-04",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-05",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-06",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-07",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "in",
+        "magic"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "wg-08",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ]
+    },
+    {
+      "id": "wg-09",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-10",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "transition",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-11",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-12",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-13",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving",
+        "duel"
+      ],
+      "styles": [
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-14",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "in",
+        "line"
+      ]
+    },
+    {
+      "id": "wg-15",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "in",
+        "line",
+        "magic"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "wg-16",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "in",
+        "magic"
+      ],
+      "topics": [
+        "duel"
+      ]
+    },
+    {
+      "id": "wg-17",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "duel"
+      ],
+      "styles": [
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-18",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "duel"
+      ],
+      "styles": [
+        "in",
+        "line"
+      ]
+    },
+    {
+      "id": "wg-19",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-20",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-21",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "in",
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-22",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "in"
+      ]
+    },
+    {
+      "id": "wg-23",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "in",
+        "line"
+      ]
+    },
+    {
+      "id": "wg-24",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-25",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ]
+    },
+    {
+      "id": "wg-26",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-27",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ]
+    },
+    {
+      "id": "wg-28",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "transition",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-29",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-30",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-31",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "in"
+      ]
+    },
+    {
+      "id": "wg-32",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-33",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-34",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "in",
+        "magic"
+      ]
+    },
+    {
+      "id": "wg-35",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "wg-36",
+      "position": "WG",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "line"
+      ]
+    },
+    {
+      "id": "wg-m1",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-m2",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-m3",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 1,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-m4",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "cross",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-m5",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "defend"
+      ]
+    },
+    {
+      "id": "wg-m6",
+      "position": "WG",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "defend"
+      ]
+    },
+    {
+      "id": "st-01",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-02",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving",
+        "run"
+      ],
+      "styles": [
+        "deep",
+        "target"
+      ]
+    },
+    {
+      "id": "st-03",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "run"
+      ],
+      "styles": [
+        "deep",
+        "target"
+      ]
+    },
+    {
+      "id": "st-04",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-05",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-06",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-07",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-08",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-09",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "box"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-10",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-11",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "st-12",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-13",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-14",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-15",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "deep"
+      ]
+    },
+    {
+      "id": "st-16",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-17",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "receiving",
+        "run"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-18",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-19",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-20",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross",
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-21",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "box"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-22",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-23",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-24",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "box"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-25",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "finish"
+      ],
+      "styles": [
+        "box",
+        "target"
+      ]
+    },
+    {
+      "id": "st-26",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "box",
+        "deep"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "st-27",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-28",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1
+    },
+    {
+      "id": "st-29",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "st-30",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 3
+    },
+    {
+      "id": "st-31",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-32",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "st-33",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-34",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "target"
+      ]
+    },
+    {
+      "id": "st-35",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-36",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "deep"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "st-37",
+      "position": "ST",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "st-m1",
+      "position": "ST",
+      "type": "marking",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ]
+    },
+    {
+      "id": "st-m2",
+      "position": "ST",
+      "type": "marking",
+      "difficulty": 1
+    },
+    {
+      "id": "st-m3",
+      "position": "ST",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ]
+    },
+    {
+      "id": "st-m4",
+      "position": "ST",
+      "type": "marking",
+      "difficulty": 1
+    },
+    {
+      "id": "st-m5",
+      "position": "ST",
+      "type": "marking",
+      "difficulty": 2
+    },
+    {
+      "id": "cm-01",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving",
+        "run"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-02",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition",
+        "run"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-03",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "box"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "cm-04",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross",
+        "run"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-05",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "run"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-06",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-07",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-08",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "tempo",
+        "box"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "cm-09",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-10",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-11",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition",
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-m1",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-12",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-13",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-14",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-15",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-16",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-17",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "tempo",
+        "box"
+      ]
+    },
+    {
+      "id": "cm-18",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-19",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "cm-20",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-21",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "box"
+      ],
+      "topics": [
+        "run"
+      ]
+    },
+    {
+      "id": "cm-22",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "run"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-23",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-24",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-25",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-26",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-27",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-28",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-29",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-30",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-31",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1
+    },
+    {
+      "id": "cm-32",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-33",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-34",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-35",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-36",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-m2",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 2,
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-m3",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-m4",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-m5",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-m6",
+      "position": "CM",
+      "type": "marking",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "am-01",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-02",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-03",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-04",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-05",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass",
+        "carry"
+      ],
+      "topics": [
+        "last",
+        "finish"
+      ]
+    },
+    {
+      "id": "am-06",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "carry"
+      ]
+    },
+    {
+      "id": "am-07",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass",
+        "carry"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-08",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross",
+        "finish"
+      ],
+      "styles": [
+        "carry"
+      ]
+    },
+    {
+      "id": "am-09",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "am-10",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "am-11",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-12",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-13",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-14",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-15",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "am-16",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "last",
+        "finish"
+      ],
+      "styles": [
+        "pass",
+        "hold"
+      ]
+    },
+    {
+      "id": "am-17",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last",
+        "finish"
+      ]
+    },
+    {
+      "id": "am-18",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "cross"
+      ],
+      "styles": [
+        "carry"
+      ]
+    },
+    {
+      "id": "am-19",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "carry"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "am-20",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "carry"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "am-21",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "carry",
+        "hold"
+      ]
+    },
+    {
+      "id": "am-22",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "carry"
+      ]
+    },
+    {
+      "id": "am-23",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "am-24",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "am-25",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-26",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "pass",
+        "hold"
+      ]
+    },
+    {
+      "id": "am-27",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-28",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-29",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-30",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "pass"
+      ],
+      "topics": [
+        "last"
+      ]
+    },
+    {
+      "id": "am-31",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-32",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "hold"
+      ]
+    },
+    {
+      "id": "am-33",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "carry"
+      ]
+    },
+    {
+      "id": "am-34",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1,
+      "styles": [
+        "carry"
+      ],
+      "topics": [
+        "finish"
+      ]
+    },
+    {
+      "id": "am-35",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 2
+    },
+    {
+      "id": "am-36",
+      "position": "AM",
+      "type": "decision",
+      "difficulty": 1
+    },
+    {
+      "id": "am-m1",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 1
+    },
+    {
+      "id": "am-m2",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 1,
+      "topics": [
+        "cross"
+      ]
+    },
+    {
+      "id": "am-m3",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 1
+    },
+    {
+      "id": "am-m4",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 1
+    },
+    {
+      "id": "am-m5",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ]
+    },
+    {
+      "id": "am-m6",
+      "position": "AM",
+      "type": "marking",
+      "difficulty": 2
+    }
+  ]
+}
