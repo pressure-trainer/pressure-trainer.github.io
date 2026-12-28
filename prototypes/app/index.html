@@ -1373,6 +1373,7 @@ function renderHome(){
   homePlan = planDaily();
   el("dailyMeta").textContent = done ? t("ui.dailyDone")
     : homePlan.due ? t(homePlan.due === 1 ? "db.meta1" : "db.meta", {n:DAILY_COUNT, k:homePlan.due})
+    : homePlan.fill ? t(homePlan.fill.own ? homePlan.fill.own === 1 ? "home.fill1" : "home.fill" : "home.fill0", {n:DAILY_COUNT, k:homePlan.fill.own})
     : homePlan.mine ? t(homePlan.mine === 1 ? "home.dailyMine1" : homePlan.mine >= DAILY_COUNT ? "home.dailyMineAll" : "home.dailyMine", {n:DAILY_COUNT, k:homePlan.mine})
     : t("ui.dailyMeta", {n:DAILY_COUNT});
   el("dailyBtn").textContent = done ? t("ui.dailyAgain") : t("ui.dailyStart");
@@ -1588,7 +1589,7 @@ function byShown(list, kind, idOf, fit){
   });
 }
 
-var STYLE_MAX = 3;
+var STYLE_MAX = 4;   // מתוך 6. השאר כלליים, כי שחקן צריך ללמוד גם את מה שהוא פחות עושה
 function planDaily(){
   var last = lastById(), k = topicKey(), level = levelTarget(), n = 0;
   var all = index.filter(function(s){ return s.position === profile.pos; }), open = debts().open;
@@ -1611,23 +1612,28 @@ function planDaily(){
   // קודם כל מה שעוד לא היה באימון. רק כשנגמר, חוזרים מהישן ביותר
   var need = DAILY_COUNT - due.length;
   var turn = byShown(mine, "daily", function(s){ return s.id; }, score).map(function(o){ return {s:o.x, seen:o.r.seen, topic:onTopic(o.x, k)}; });
-  // מהסגנון: עד שלושה באימון. לא הכול, כי שחקן צריך ללמוד גם את מה שהוא פחות עושה
-  var m = 0;
-  function cap(x){
-    var st = onStyle(x.s);
-    if (x.topic && n >= DAILY_COUNT - 2 || st && m >= STYLE_MAX) return false;
-    if (x.topic) n++; if (st) m++;
-    return true;
+  // קודם עד ארבעה חדשים מהסגנון שלו. נגמרו? חדשים של סגנונות אחרים באותה עמדה, ורק אחרי הכול חוזרים מהישן ביותר
+  var fresh = turn.filter(function(x){ return !x.seen; }), list = [], hasStyle = !!styleOf(profile);
+  var own = fresh.filter(function(x){ return onStyle(x.s); }), rest = fresh.filter(function(x){ return !onStyle(x.s); });
+  function take(from, upTo, capped){
+    from.forEach(function(x){
+      if (list.length >= upTo || list.indexOf(x) >= 0 || capped && x.topic && n >= DAILY_COUNT - 2) return;
+      if (x.topic) n++;
+      list.push(x);
+    });
   }
-  var fresh = turn.filter(function(x){ return !x.seen; }), list = fresh.filter(cap).slice(0, need);
-  // נשארו רק מצבים מהנושא? עדיף מצב חדש מהנושא על פני מצב שכבר היה
-  fresh.forEach(function(x){ if (list.length < need && list.indexOf(x) < 0) list.push(x); });
+  var room = Math.min(STYLE_MAX, need);
+  if (hasStyle){ take(own, room); take(rest.filter(function(x){ return (x.s.styles || []).length; }), room, true); }
+  var ownN = list.filter(function(x){ return onStyle(x.s); }).length;
+  take(rest, need, true); take(rest, need); take(own, need);   // מצב חדש תמיד עדיף על מצב שכבר היה
+  list.sort(function(a, b){ return turn.indexOf(a) - turn.indexOf(b); });
+  var fill = hasStyle && list.length === need && ownN < room ? {own:ownN} : null;   // נגמרו לו המצבים של הסגנון
   list = list.concat(turn.filter(function(x){ return x.seen; }).slice(0, need - list.length));
   var why = {}, ago = {};
   list.forEach(function(x){ if (x.topic || onStyle(x.s)) why[x.s.id] = "topic"; });
   due.forEach(function(s){ why[s.id] = "debt"; ago[s.id] = dayGap(open[s.id], today()); });
   list = due.map(function(s){ return {s:s, topic:onTopic(s, k)}; }).concat(list);
-  return {ids:list.map(function(x){ return x.s.id; }), why:why, ago:ago, due:due.length, topic:k, mine:list.filter(function(x){ return x.topic || onStyle(x.s); }).length, n:list.filter(function(x){ return x.topic; }).length};
+  return {ids:list.map(function(x){ return x.s.id; }), why:why, ago:ago, due:due.length, fill:fill, topic:k, mine:list.filter(function(x){ return x.topic || onStyle(x.s); }).length, n:list.filter(function(x){ return x.topic; }).length};
 }
 function pickDaily(){ return planDaily().ids; }
 var homePlan = null;   // האימון שמחכה בבית: נבחר פעם אחת, כדי שמה שכתוב עליו יהיה נכון
