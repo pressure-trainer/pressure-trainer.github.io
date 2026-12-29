@@ -1,8 +1,8 @@
 // ה-v בכתובות: מעלים אותו בכל פרסום, בכל הקבצים יחד, כדי שהדפדפן לא יישאר עם גרסה ישנה
 import * as THREE from './lib/three-lite.min.js';
-import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove } from './logic.js?v=24';
-import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=24';
-import { buildStadium, groundShadows, effects } from './stadium.js?v=24';
+import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove } from './logic.js?v=28';
+import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=28';
+import { buildStadium, groundShadows, effects } from './stadium.js?v=28';
 import { league } from './club.js?v=24';
 
 const $ = id => document.getElementById(id);
@@ -193,7 +193,7 @@ const crowdLevel = (v, t = .6) => { crowdWant = v; crowdGain?.gain.setTargetAtTi
 
 /* ---------- מצבים ---------- */
 // רק מהלכים שהתשובה הנכונה בהם היא מסירה, והכדור בדרך אל השחקן
-const PASSES = ['cb-01', 'fb-01', 'fb-02', 'dm-01', 'dm-02', 'dm-10'];   // ועוד המהלכים שב-plays.json
+const PASSES = ['fb-02', 'dm-01', 'dm-02'];   // ועוד המהלכים שב-plays.json
 const GAMES = {
   pass: { name: 'יציאה מלחץ', flip: true, how: 'הכדור בדרך אליך. תסתכל מסביב ותיגע בחבר כדי למסור. ליד השער אפשר גם לגעת בשער כדי לבעוט, או בחץ כדי לעבור שחקן.', pool: PASSES, pre: 2600, look: 'תסתכל מסביב' },
   first: { name: 'נגיעה ראשונה', how: 'תבחר למי למסור לפני שהכדור מגיע אליך. אחרי שהוא הגיע, כבר מאוחר.', pool: PASSES, flip: true, pre: 2600, look: 'תבחר לפני שהכדור מגיע' },
@@ -571,11 +571,11 @@ function faceRun() {
 }
 function dribble(b, dt) {
   const p = players.me, hs = Math.sin(p.head), hc = Math.cos(p.head), w = smooth(s / 260), k = ((p.phase - (b.dir > 0 ? .16 : .66)) % 1 + 1) % 1, v = Math.max(0, p.speed - .8);
-  const past = Math.exp(-(((s - b.past) / 260) ** 2)) * .35, want = .5 + Math.min(.62, v * .13) * 4 * k * (1 - k) + past, side = .12 + (b.dir * .2 - .12) * w;
+  const past = Math.exp(-(((s - b.past) / 260) ** 2)) * .08, want = .46 + Math.min(.26, v * .06) * 4 * k * (1 - k) + past, side = .12 + (b.dir * .2 - .12) * w;
   // בזמן ההטעיה הכדור כמעט עומד בין הרגליים, ואז דחיפה אחת לצד שיוצאים אליו
   const u = (s - b.at) / 1000, still = smooth(u / .12) * (1 - smooth((u - .42) / .1)), out = u > .44 ? smooth((u - .44) / .1) * Math.exp(-Math.max(0, u - .54) / .28) : 0;
-  drift.f = (drift.f ??= .55) + (want + (.46 - want) * still + out * .35 - drift.f) * Math.min(1, dt * 14);
-  const sd = side + (0 - side) * still + b.dir * out * .3; drift.s = (drift.s ??= sd) + (sd - drift.s) * Math.min(1, dt * 16);
+  drift.f = (drift.f ??= .55) + (want + (.46 - want) * still + out * .1 - drift.f) * Math.min(1, dt * 14);
+  const sd = side + (0 - side) * still + b.dir * out * .14; drift.s = (drift.s ??= sd) + (sd - drift.s) * Math.min(1, dt * 16);
   return [p.px + hs * drift.f + hc * drift.s, p.pz + hs * drift.s - hc * drift.f];
 }
 // המצלמה מסתובבת כמו צלם: מתחילה ונעצרת לאט, ואף פעם לא קופצת
@@ -652,8 +652,8 @@ function step(dt, real) {
     // המצלמה עוברת מהכדור לשחקן שמוביל אותו, כדי שלא תקפוץ בכל נגיעה
     const h = play.keep(decideAt, out, !decided), bp = get('ball'), hp = h.id && s > h.at ? get(h.id) : bp, w = Math.min(1, Math.max(0, (s - h.at) / 500)), e = w * w * (3 - 2 * w), focus = [bp[0] + (hp[0] - bp[0]) * e, bp[1] + (hp[1] - bp[1]) * e];
     const want = bearing(get('me'), focus);
-    if (out.beat && (!out.goal || s < out.beat.end)) { const a = get('me'), b = play.after('me', decideAt, s + 350, out, false); if (meters(a, b) > .5) { const d = bearing(a, b); pan(d + Math.max(-.75, Math.min(.75, angleDiff(bearing(a, GOAL), d) * .55)), dt, 3); } }   // בין כיוון הריצה לשער, כדי שרואים לאן ממשיכים
-    else pan(meters(get('me'), focus) > 1.5 ? want : yaw, dt);
+    if (out.beat && s < out.beat.end) { const a = get('me'), b = play.after('me', decideAt, s + 350, out, false); if (meters(a, b) > .5) { const d = bearing(a, b); const g = bearing(a, GOAL); pan(sc.after?.[decided.target] === 'goal' ? g : g + Math.max(-.6, Math.min(.6, angleDiff(d, g) * .35)), dt, 2.2); } }   // כשהמעבר נגמר בבעיטה המצלמה נשארת על השער, ולא רצה אחרי כל שינוי כיוון. אחרת בין כיוון הריצה לשער
+    else { const g = bearing(get('me'), GOAL); pan(meters(get('me'), focus) <= 1.5 ? yaw : out.beat && !out.goal ? g + Math.max(-.6, Math.min(.6, angleDiff(want, g))) : want, dt, out.beat ? 2.4 : 4.6); }   // נחטף בכדרור: לא מסתובבים אחורה אחרי מי שחטף
     pitch += (-.04 - pitch) * dt * 4;
     eye(get('me'), focus, dt);
     if (s > (out.goal && !out.flow ? out.goal.to + 80 : out.beat ? Math.min(out.durationMs - 500, 1200) : 450) && !told) {
@@ -828,7 +828,7 @@ async function load() {
   const crowd = loadCrowd(), turf = loadTurf(); crowd.catch(() => {}); turf.catch(() => {});
   const [a, b] = await Promise.all([only.startsWith('p3-') ? null : file(only && !only.includes('-m') ? only : 'cb-01'), get('../../content/i18n/he.json'), loadPlayers(), Promise.race([document.fonts.load('400 42px "Secular One"').catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]),
     // המהלכים שנכתבו לתלת ממד (נבנה ב-tools/build-plays.mjs). אם הקובץ לא הגיע, משחקים בששת הראשונים
-    get('./plays.json?v=24').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
+    get('./plays.json?v=28').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
       p?.plays.forEach(x => { files[x.id] = Promise.resolve(x); if (!PASSES.includes(x.id)) PASSES.push(x.id); });
       return Promise.all([a || file(PASSES.includes(only) ? only : 'cb-01'), { ...b, ...p?.text.he }]);
     });

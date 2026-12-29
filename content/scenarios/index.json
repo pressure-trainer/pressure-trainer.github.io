@@ -4178,6 +4178,211 @@
       "styles": [
         "build"
       ]
+    },
+    {
+      "id": "cm-37",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-38",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-39",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "receiving"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-40",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-41",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-42",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "tempo"
+      ]
+    },
+    {
+      "id": "cm-43",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-44",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-45",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-46",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-47",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-48",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-49",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-50",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "box"
+      ]
+    },
+    {
+      "id": "cm-51",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-52",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-53",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "transition"
+      ],
+      "styles": [
+        "fight"
+      ]
+    },
+    {
+      "id": "cm-54",
+      "position": "CM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "fight"
+      ]
     }
   ]
 }

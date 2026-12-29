@@ -1,6 +1,6 @@
 // דמויות השחקנים. מקור: Microsoft Rocketbox (MIT), המדים נצבעים מחדש לפי קבוצה.
 import * as THREE from './lib/three-lite.min.js';
-import { angleDiff, persist } from './logic.js?v=24';
+import { angleDiff, persist } from './logic.js?v=28';
 
 const KITS = {
   home: { shirt: 0xf4f1e6, shorts: 0x14523a, socks: 0xf4f1e6, num: 0x14523a },
@@ -360,6 +360,7 @@ export class Player {
   }
   tilt(dt) {
     const m = this.move; m.t += dt; const T = m.kind === 'dive' ? 99 : m.kind === 'tackle' ? .95 : .72;
+    if (m.t >= T && m.kind === 'trap') { this.move = null; return; }   // עצר כדור תוך כדי ריצה: ממשיך לרוץ, ולא נעצר לרגע
     if (m.t >= T) { const s = this.shift; this.calm(); this.shift = s; return; }
     m.e = m.kind === 'trap' ? Math.sin(m.t / T * Math.PI) : ease(Math.min(1, m.t / (m.kind === 'dive' ? .62 : .28))) * Math.min(1, (T - m.t) / .35);
     if (m.kind === 'trap') return;

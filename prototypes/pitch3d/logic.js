@@ -362,10 +362,10 @@ export function optionOutcome(play, o, d) {
 }
 
 // שתי הפינות: מי חוסם בדרך, והאם השוער מגיע. מכוונים לנקודה על קו השער, ומשם הכדור ממשיך עד הרשת. נבחרת הפינה הטובה
-function shotPlan(play, d, from = mt(play.live('me', d)), wait = 0) {
+function shotPlan(play, d, from = mt(play.live('me', d)), wait = 0, far = false) {   // far = רק לפינה הרחוקה מהמקום שבועטים ממנו
   const k = mt(guard(un(from)));
   let best = null;
-  for (const side of [-1, 1]) {
+  for (const side of far ? [from[0] > W / 2 ? -1 : 1] : [-1, 1]) {
     const gx = W / 2 + side * POST - from[0], g = Math.hypot(gx, from[1]), ux = gx / g, uy = -from[1] / g, deep = Math.min(1.7 / -uy, ux * side > 0 ? .3 / (ux * side) : 9), D = g + deep, to = [from[0] + ux * D, from[1] + uy * D], line = p => [(p[0] - from[0]) * ux + (p[1] - from[1]) * uy, Math.abs((p[0] - from[0]) * uy - (p[1] - from[1]) * ux)];
     let cut = null; for (const id of play.away) if (id !== 'gkA') { const p = mt(play.live(id, d + wait)), [s, h] = line(p); if (s > .6 && s < D && h < .7 + Math.max(0, s / SHOT - .25) * 4 && (!cut || s < cut.s)) cut = { id, s }; }
     const [ks, kh] = line(k), reach = .8 + Math.max(0, ks / SHOT - .25) * 4, room = kh - reach, state = cut ? 'block' : room > 0 && D < 27 ? 'free' : 'save', rank = { free: 2, save: 1, block: 0 }[state];
@@ -410,7 +410,7 @@ function beat(play, id, d) {
   const K = p.state === 'shut' ? [[0, p.me], [p.tm, p.F], [p.tm + .28, [p.stand[0] + p.r[0] * .5 - p.u[0] * .6, p.stand[1] + p.r[1] * .5 - p.u[1] * .6]]] : [[0, p.me], [p.tm, p.F], [p.tb, p.B], [p.te, p.C]];
   const last = K.at(-1), prev = K.at(-2), sp = Math.min(6.6, Math.hypot(last[1][0] - prev[1][0], last[1][1] - prev[1][1]) / (last[0] - prev[0])), dir = [(last[1][0] - prev[1][0]), (last[1][1] - prev[1][1])], dn = Math.hypot(...dir) || 1;
   const cd = [p.C[0] - p.B[0], p.C[1] - p.B[1]], cn = Math.hypot(...cd) || 1;   // עד ההטעיה רצים ישר אליו, ואז חיתוך חד אחד ומשם ישר. בלי עיקולים
-  const tan = K.map((a, i) => i === 0 ? [p.u[0] * 2.6, p.u[1] * 2.6] : i === 1 ? [p.u[0] * 1.5, p.u[1] * 1.5] : i === 2 && K.length === 4 ? [cd[0] / cn * 5.6, cd[1] / cn * 5.6] : i === K.length - 1 ? [dir[0] / dn * sp, dir[1] / dn * sp] : [0, 1].map(j => (K[i + 1][1][j] - K[i - 1][1][j]) / (K[i + 1][0] - K[i - 1][0])));
+  const tan = K.map((a, i) => i === 0 ? [p.u[0] * 2.8, p.u[1] * 2.8] : i === 1 ? [p.u[0] * 2.6, p.u[1] * 2.6] : i === 2 && K.length === 4 ? [cd[0] / cn * 5.6, cd[1] / cn * 5.6] : i === K.length - 1 ? [dir[0] / dn * sp, dir[1] / dn * sp] : [0, 1].map(j => (K[i + 1][1][j] - K[i - 1][1][j]) / (K[i + 1][0] - K[i - 1][0])));
   const pos = t => {
     if (t >= last[0]) { const e = (t - last[0]), far = sp * .55 * (1 - Math.exp(-e / .55)); return [last[1][0] + dir[0] / dn * far, last[1][1] + dir[1] / dn * far]; }
     let i = 1; while (t > K[i][0]) i++; const a = K[i - 1], b = K[i], h = b[0] - a[0], x = (t - a[0]) / h, x2 = x * x, x3 = x2 * x;
@@ -442,7 +442,7 @@ function beat(play, id, d) {
       tr[then] = [[0, ...run], [ms(Math.max(.1, t - meters(run, un(to)) / 6)), ...run], [ms(t), ...un(to)]].filter((k, i, a) => !i || k[0] > a[i - 1][0]); tr.ball.push([ms(t), ...un([to[0], to[1] - .5])]); at = [to[0], to[1] - .5]; out.events.push({ at: ms(t - .24), id: then, do: 'kick' });
     }
     // בודקים מול השוער מהמקום שממנו בועטים
-    const s = shotPlan(play, d, at, ms(t)); out.last = s.state; out.goal = { ...goalAt(s, ms(t)), seg: tr.ball.length }; tr.ball.push([out.goal.to, ...un(s.to)]); out.events.at(-1).to = un(s.to);
+    const s = shotPlan(play, d, at, ms(t), !!play.sc.farPost); out.last = s.state; out.goal = { ...goalAt(s, ms(t)), seg: tr.ball.length }; tr.ball.push([out.goal.to, ...un(s.to)]); out.events.at(-1).to = un(s.to);
     out.durationMs = out.goal.to + 1100;
   }
   return out;
