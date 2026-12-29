@@ -28,8 +28,11 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   } catch(e){}
   history.replaceState(null, "", location.pathname + location.search);
 })();
+// צפייה בליגות (רק מ-?dev=1): עובדים על עותק, וההתקדמות האמיתית לא משתנה
+var PFX = "pressure.";
+try { if (sessionStorage.getItem("leagueView")) PFX = "pview."; } catch(e){}
 // צבע הליגה כבר מהרגע הראשון, בלי הבהוב
-try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.getItem("pressure.team")) || {}).n || 0); } catch(e){}
+try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.getItem(PFX + "team")) || {}).n || 0); } catch(e){}
 </script>
 <meta name="theme-color" content="#1D4535">
 <meta name="robots" content="noindex">
@@ -67,7 +70,8 @@ html[data-lg="4"]{--board:#17286B; --board-2:#1E3382; --board-dark:#111F56}
 html,body{margin:0;min-height:100%;background:var(--board);color:var(--chalk);
   font-family:"Assistant",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .app{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
-body.has-tabs .app{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+/* המרווח גדול מהתפריט, כי בספארי החדש שורת הכתובת צפה מעליו */
+body.has-tabs .app{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.display{font-family:"Secular One",sans-serif;font-weight:400;margin:0}
 h1{font-size:40px;line-height:1.08}
 h2{font-size:28px;line-height:1.15}
@@ -95,6 +99,16 @@ button:focus-visible,input:focus-visible,label:focus-within,a:focus-visible{outl
   color:var(--chalk-muted);font-size:13px;font-weight:600}
 .tab[aria-current="page"]{color:var(--chalk);font-weight:700}
 .tab[aria-current="page"] svg{stroke:var(--marker)}
+
+/* צפייה בליגות (בדיקה) */
+#lvBar{max-width:520px;margin:0 auto 6px;padding-bottom:6px;border-bottom:1px solid rgba(242,239,230,.18)}
+#lvBar p{margin:0 0 6px;font-size:13px;font-weight:600;text-align:center;color:var(--chalk-muted)}
+.lv-row{display:flex;gap:6px}
+.lv-row+.lv-row{margin-top:6px}
+.lv-row button{flex:1;min-width:0;min-height:44px;padding:0 2px;border:var(--dash);border-radius:4px;background:transparent;font-size:14px;font-weight:700;color:var(--chalk)}
+.lv-row button[aria-pressed="true"]{background:var(--marker);color:var(--on-marker);border:0}
+.lv-row button:disabled{opacity:.45}
+body.lv.has-tabs .app{padding-bottom:calc(300px + env(safe-area-inset-bottom,0px))}
 
 /* מסך פתיחה (סמל) */
 #s-splash{min-height:calc(100vh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -636,6 +650,7 @@ a.secondary{color:inherit;text-decoration:none}
       </div>
       <button class="primary" id="dailyBtn"></button>
     </div>
+    <div class="card coach"><div class="k" id="coachK"></div><div id="coachText" style="font-size:17px"></div></div>
     <div class="card section-gap">
       <div class="row"><b id="skN" style="font-size:19px"></b><span class="spacer"></span><span class="muted" id="skBest"></span></div>
       <div id="skNote" style="font-size:16px;font-weight:600;color:var(--marker);margin:4px 0 14px"></div>
@@ -666,7 +681,6 @@ a.secondary{color:inherit;text-decoration:none}
       <p class="muted" id="ucX" style="margin:6px 0 12px"></p>
       <button class="secondary" id="ucGo"></button>
     </div>
-    <div class="card coach"><div class="k" id="coachK"></div><div id="coachText" style="font-size:17px"></div></div>
   </section>
 
   <!-- ============ התקדמות ============ -->
@@ -736,6 +750,7 @@ a.secondary{color:inherit;text-decoration:none}
     <div class="top"><h2 id="devTitle"></h2>
       <button class="x" id="devClose" aria-label="חזרה"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <div class="card" id="devView" style="margin:0 0 16px"></div>
     <button class="primary" id="devReview" style="margin:0 0 16px"></button>
     <div class="panel-card" id="panelCard" hidden>
       <div class="k" id="pcK"></div>
@@ -954,10 +969,11 @@ var el = function(id){ return document.getElementById(id); };
 function h(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 // ---------- שמירה בדפדפן (אב טיפוס) ----------
+function storeKey(k){ return (/^(review|panel)/.test(k) ? "pressure." : PFX) + k; }   // סימוני אישור נשמרים תמיד במקום האמיתי
 var store = {
-  get: function(k, def){ try { var v = JSON.parse(localStorage.getItem("pressure." + k)); return v == null ? def : v; } catch(e){ return def; } },
-  set: function(k, v){ try { localStorage.setItem("pressure." + k, JSON.stringify(v)); } catch(e){} },
-  clear: function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf("pressure.") === 0) localStorage.removeItem(k); }); } catch(e){} }
+  get: function(k, def){ try { var v = JSON.parse(localStorage.getItem(storeKey(k))); return v == null ? def : v; } catch(e){ return def; } },
+  set: function(k, v){ try { localStorage.setItem(storeKey(k), JSON.stringify(v)); } catch(e){} },
+  clear: function(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf(PFX) === 0) localStorage.removeItem(k); }); } catch(e){} }
 };
 var profile = null, settings = {fog:false, sound:true};
 
@@ -987,7 +1003,7 @@ function boot(){
     // לבקש מהדפדפן לא למחוק את מה שנשמר
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
     if (store.get("secs0", null) == null) store.set("secs0", mySecs());   // תוצאות ישנות נשמרו בלי זמן ההחלטה
-    staticTexts(); loadUse();
+    staticTexts(); viewBoot(); loadUse();
     var shared = /^(CB|DM|CM|AM|FB|WG|ST)-([AB])$/.exec(new URLSearchParams(location.search).get("test") || "");
     if (new URLSearchParams(location.search).get("match")){ openMatch(); return; }
     if (shared){ openTest(shared[1], shared[2]); return; }
@@ -1031,9 +1047,53 @@ function nav(name){
     if (b.getAttribute("data-tab") === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   });
   var r = RENDER[name]; if (r) r();
+  viewBar(name);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ nav(b.getAttribute("data-tab")); }); });
+
+// ================= צפייה בליגות (בדיקה) =================
+// נכנסים מ-?dev=1. הסרגל יושב מעל התפריט התחתון, ובמשחק עצמו הוא לא מופיע
+var VIEW = PFX !== "pressure.";
+function viewKeys(pre){ return Object.keys(localStorage).filter(function(k){ return k.indexOf(pre) === 0; }); }
+function viewTeam(n, inv){ return {n:n, from:today(), fail:false, inv:!!inv, run:null}; }
+function viewSet(n){          // ליגה אחרת: הרצף מתחיל מאפס, והזמן להחלטה הוא של הליגה
+  store.set("team", viewTeam(n)); settings.secs = TEAM_SECS[n]; store.set("settings", settings);
+}
+function viewIn(n){
+  viewKeys("pview.").forEach(function(k){ localStorage.removeItem(k); });
+  viewKeys("pressure.").forEach(function(k){ localStorage.setItem("pview." + k.slice(9), localStorage.getItem(k)); });
+  sessionStorage.setItem("leagueView", "1"); PFX = "pview.";
+  if (!profile) store.set("profile", {name:t("lv.name"), pos:"WG", style:"in", hard:"press", days:4});
+  store.set("teamRule", 2); viewSet(n);
+  location.href = location.pathname + "?home=1";
+}
+function viewOut(){
+  viewKeys("pview.").forEach(function(k){ localStorage.removeItem(k); });
+  sessionStorage.removeItem("leagueView");
+  location.href = location.pathname + "?dev=1";
+}
+function viewRow(on, pick){
+  var row = h("div", "lv-row");
+  TEAM_SECS.forEach(function(s, n){ var b = h("button", "", t("lv.n" + n)); b.type = "button"; b.setAttribute("aria-label", teamName(n)); b.setAttribute("aria-pressed", String(n === on)); b.addEventListener("click", function(){ pick(n); }); row.appendChild(b); });
+  return row;
+}
+function viewBar(name){
+  var old = document.getElementById("lvBar"); if (old) old.remove();
+  if (!VIEW || !TABBED[name]) return;
+  var bar = h("div"), c = teamNow(), row = h("div", "lv-row"), ex = h("button", "", t(c.top ? "lv.top" : c.open ? "lv.toExam" : "lv.exam")), out = h("button", "", t("lv.out")); bar.id = "lvBar";
+  bar.appendChild(h("p", "", t("lv.note")));
+  bar.appendChild(viewRow(c.n, function(n){ viewSet(n); nav(name); }));
+  ex.type = out.type = "button"; ex.disabled = c.top;
+  ex.addEventListener("click", function(){ if (!c.open) store.set("team", viewTeam(c.n, true)); nav("team"); });
+  out.addEventListener("click", viewOut);
+  row.appendChild(ex); row.appendChild(out); bar.appendChild(row); el("tabs").insertBefore(bar, el("tabs").firstChild);
+}
+function viewBoot(){
+  if (!VIEW) return;
+  document.body.classList.add("lv"); el("mTest").hidden = true;
+  try { var u = sessionStorage.getItem("leagueViewUse"); if (u != null){ if (u) localStorage.setItem("pressure.use", u); else localStorage.removeItem("pressure.use"); sessionStorage.removeItem("leagueViewUse"); } } catch(e){}
+}
 
 // ================= פתיחה: 5 שאלות =================
 var OB = [
@@ -2143,6 +2203,8 @@ el("prReset").addEventListener("click", function(){
 function renderDev(){
   rvSeed();
   el("devTitle").textContent = t("pr.all");
+  var vw = el("devView"); vw.innerHTML = ""; vw.hidden = VIEW;
+  vw.appendChild(h("h3", "", t("lv.title"))); vw.appendChild(h("p", "muted", t("lv.text"))); vw.appendChild(viewRow(-1, viewIn));
   el("prDemo").textContent = t("ui.demoStreak");
   el("prReset").textContent = t("pr.reset");
   renderPanelCard();
@@ -2175,7 +2237,7 @@ var RV_SEEN = "cb-01 cb-02 cb-03 cb-04 cb-05 cb-06 cb-07 cb-08 cb-09 cb-10 cb-11
 var RV_FIXED = "".split(" ");   // אייל לא הסכים, ותוקנו מאז
 // מצב שתוקן אחרי שסומן: מעלים כאן את המספר שלו ({"cb-05":1}), והוא חוזר לרשימה בכל המכשירים
 var RV_AGAIN = {};
-var RV_SEEDS = {reviewSeen1:RV_SEEN};
+var RV_SEEDS = {reviewSeen1:RV_SEEN, reviewSeen2:["wg-37", "wg-38", "wg-39", "wg-40", "wg-41", "wg-42", "wg-43", "wg-44", "wg-45", "wg-46", "wg-47", "wg-48", "wg-49", "wg-50", "wg-51", "wg-52", "wg-53", "wg-54", "wg-55", "wg-56", "wg-57", "wg-58", "wg-59", "wg-60", "cb-37", "cb-38", "cb-39", "cb-40", "cb-42", "cb-43", "cb-44", "cb-45", "cb-46", "cb-47", "cb-48", "cb-49", "cb-50", "cb-51", "cb-52", "cb-53", "cb-54", "cb-55", "fb-37", "fb-38", "fb-39", "fb-40", "fb-41", "fb-42", "fb-43", "fb-44", "fb-45", "fb-46", "fb-47", "fb-48", "fb-49", "fb-50", "fb-51", "fb-52", "fb-53"]};
 function rvSeed(){
   Object.keys(RV_SEEDS).forEach(function(k){
     if (store.get(k, 0)) return;
@@ -3051,7 +3113,10 @@ function showModeEnd(o){
 el("meAgain").addEventListener("click", function(){ if (lastMode) startQ(lastMode); });
 el("meHome").addEventListener("click", function(){ nav("home"); });
 el("mWeek").addEventListener("click", openMatch);
-el("m3d").addEventListener("click", function(){ location.href = "../pitch3d/?app=1"; });
+el("m3d").addEventListener("click", function(){
+  if (VIEW) try { sessionStorage.setItem("leagueViewUse", localStorage.getItem("pressure.use") || ""); } catch(e){}   // התלת ממד סופר סיבובים במקום האמיתי
+  location.href = VIEW ? "../pitch3d/?s=&lg=" + clubLevel() : "../pitch3d/?app=1";   // עם app הדף מוחק את הכתובת לפני שהליגה נקראת
+});
 
 // ================= בדיקה לאייל + שליחה =================
 function panelData(){ return store.get("panel", {answers:{}}); }
@@ -3477,6 +3542,7 @@ function lgKey(){
   return k;
 }
 function lgCall(fn, args){
+  if (VIEW) return Promise.reject(new Error("lg_net"));   // בצפייה לא שולחים כלום לליגת החברים
   var stop = window.AbortController ? new AbortController() : null, timer = setTimeout(function(){ if (stop) stop.abort(); }, 12000);
   return fetch(LG_URL + fn, {method:"POST", cache:"no-store", signal:stop ? stop.signal : undefined,
     headers:{apikey:LG_KEY, "Content-Type":"application/json"}, body:JSON.stringify(args)}).then(function(r){
