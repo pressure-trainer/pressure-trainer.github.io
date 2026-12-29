@@ -11,18 +11,19 @@ const KIT = [
 // השוער שלנו: צבע שלא מתבלבל עם החולצות שלנו ולא עם השוער שלהם, שתמיד סגול
 const KEEPER = [0x1f8fc4, 0x2f9e62, 0x8fbf2f, 0x1f8fc4, 0x8fbf2f];
 // tiers: יציעים, כל אחד [שפה קדמית, שפה אחורית, שורות], כשכל שפה היא [מרחק החוצה, גובה]. on: באילו קטעים סביב המגרש (ראו ringPath)
-const SIDES = [[0, 16], [28, 44], [56, 72], [84, 100]], RING = [[0, 112]];
+// grass.mow: [רוחב פס, רוחב משבצת (0: פסים בלבד), אלכסון, עוצמה], אותו כיסוח כמו mow באפליקציה
+const RING = [[0, 112]];
 const STADIUM = [
-  { tiers: [[[.6, .4], [4.6, 2.5], 5]], on: [[59, 68], [86, 98]], fill: .4, lum: 1.5, haze: 0x6f8577, sky: ['#5c8fa8', '#a9bfae', '#e8c48d'], trees: ['#36554a', '#46685a', 26, 11], fence: true, house: true, around: 0x56653a,
-    grass: { tone: [1.55, 1.04, 1.15], patches: 1, check: 0 }, light: { sky: 0xdfeeff, ground: 0x5a5a34, amb: 1.75, sun: 0xffe9c4, power: 3.7 }, loud: .22 },
-  { tiers: [[[.6, 1.1], [8.4, 5.6], 9]], on: SIDES, fill: .62, lum: 1.15, haze: 0x46566e, sky: ['#2b4568', '#6d6a78', '#c9825e'], trees: ['#1d2e33', '#26393d', 34, 13], ads: true, towers: true, around: 0x2b3230,
-    grass: { tone: [1.08, .98, 1], patches: .3, check: 0 }, light: { sky: 0xd4dcf4, ground: 0x3a4f2c, amb: 1.35, sun: 0xffecd2, power: 3.8 }, loud: .45 },
+  { tiers: [[[.6, .4], [4.6, 2.5], 5]], on: RING, fill: .9, lum: 1.5, haze: 0x6f8577, sky: ['#5c8fa8', '#a9bfae', '#e8c48d'], trees: ['#36554a', '#46685a', 26, 11], fence: true, house: true, around: 0x56653a,
+    grass: { tone: [1.28, 1.04, 1.1], patches: 1, mow: [13, 0, 0, 0] }, light: { sky: 0xdfeeff, ground: 0x5a5a34, amb: 1.75, sun: 0xffe9c4, power: 3.7 }, loud: .22 },
+  { tiers: [[[.6, 1.1], [8.4, 5.6], 9]], on: RING, fill: .92, lum: 1.15, haze: 0x46566e, sky: ['#2b4568', '#6d6a78', '#c9825e'], trees: ['#1d2e33', '#26393d', 34, 13], ads: true, towers: true, around: 0x2b3230,
+    grass: { tone: [1.08, 1, 1], patches: .3, mow: [13.1, 0, 0, 1.2] }, light: { sky: 0xd4dcf4, ground: 0x3a4f2c, amb: 1.35, sun: 0xffecd2, power: 3.8 }, loud: .45 },
   { tiers: [[[.6, 1.1], [14.6, 8.8], 16]], on: RING, fill: .93, lum: 1.15, haze: 0x42535f, sky: ['#0b1730', '#14233f', '#24406b'], roof: [16.5, 9.5, 15, 5], ads: true, towers: true, around: 0x23282c,
-    grass: { tone: [1, 1, 1], patches: 0, check: 0 }, loud: .7 },
+    grass: { tone: [.9, 1, 1.15], patches: 0, mow: [5.25, 0, 0, 1.15] }, loud: .7 },
   { tiers: [[[.6, 1.1], [14.6, 8.8], 16], [[15.4, 12.2], [31.4, 24.2], 16]], on: RING, fill: .94, lum: 1.3, haze: 0x42535f, sky: ['#070d1f', '#0f1c3a', '#1b2f5c'], roof: [32, 24, 33, 11], ads: true, around: 0x23282c,
-    grass: { tone: [.96, 1.02, 1], patches: 0, check: 1 }, loud: .9 },
+    grass: { tone: [.7, .84, 1.2], patches: 0, mow: [7.5, 8.5, 0, 1.15] }, loud: .9 },
   { tiers: [[[.6, 1.1], [10.2, 6.8], 11], [[11, 9.6], [19.2, 16.6], 9], [[20, 19.4], [28.6, 29], 9]], on: RING, fill: .98, mosaic: true, lum: 1.35, haze: 0x3e5070, sky: ['#050a1a', '#0c1730', '#16264f'], roof: [29.5, 29, 38, 7], ads: true, around: 0x23282c,
-    grass: { tone: [.92, 1.05, 1], patches: 0, check: 1 }, light: { sky: 0xdbe6ff, ground: 0x35502f, amb: 1.4, sun: 0xfff6e8, power: 4.1 }, loud: 1 }
+    grass: { tone: [.78, 1.06, 1.1], patches: 0, mow: [8, 8, 1, 1.25] }, light: { sky: 0xdbe6ff, ground: 0x35502f, amb: 1.4, sun: 0xfff6e8, power: 4.1 }, loud: 1 }
 ];
 const LIGHT = { sky: 0xd9e6ff, ground: 0x3a4f2c, amb: 1.3, sun: 0xfff3e0, power: 3.9 };
 export function league() {

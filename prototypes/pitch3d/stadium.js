@@ -1,6 +1,6 @@
 import * as THREE from './lib/three-lite.min.js';
-import { W, L } from './logic.js?v=29';
-import { CROWD_COLS } from './players.js?v=29';
+import { W, L } from './logic.js?v=31';
+import { CROWD_COLS } from './players.js?v=31';
 
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
 function tex(c, renderer) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; }
@@ -45,11 +45,12 @@ const GRASS = `
   vec3 photo = mix(pA, pB, .25 + .5*smoothstep(.35, .65, n3.b));
   float g1 = dot(photo, vec3(.35,.55,.1)), g2 = dot(pB, vec3(.35,.55,.1));
   // פסי כיסוח: העלים שוכבים פעם לכאן ופעם לשם, ולכן הפס מתבהר או מתכהה לפי הכיוון שממנו מסתכלים
-  float sy = (vP.y + ${(L / 2).toFixed(1)})/5.25 + (n3.r - .5)*.022, st = abs(fract(sy*.5) - .5)*2. - .5, sw = max(.035, fp.y/5.25);
+  vec2 mp = uMow.z > .5 ? mat2(.77,.64,-.64,.77)*vP : vP + vec2(${(W / 2).toFixed(1)}, ${(L / 2).toFixed(1)}), mw = uMow.z > .5 ? vec2(fp.x + fp.y)*.71 : fp;
+  float sy = mp.y/uMow.x + (n3.r - .5)*.022, st = abs(fract(sy*.5) - .5)*2. - .5, sw = max(.035, mw.y/uMow.x);
   float lean = smoothstep(-sw, sw, st)*2. - 1.;
-  float cx = abs(fract((vP.x + ${(W / 2).toFixed(1)})/17.) - .5)*2. - .5, cw = max(.03, fp.x/8.5); lean *= mix(1., smoothstep(-cw, cw, cx)*2. - 1., uCheck);
+  if (uMow.y > 0.) { float cx = abs(fract(mp.x/uMow.y*.5) - .5)*2. - .5, cw = max(.03, mw.x/uMow.y); lean *= smoothstep(-cw, cw, cx)*2. - 1.; }
   vec3 toCam = normalize(cameraPosition - vec3(vP.x, 0., vP.y));
-  float stripe = lean*(.12 + .045*toCam.z);
+  float stripe = lean*(.12 + .045*toCam.z)*uLean;
   float blade = mix(.5, clamp(g1*3.6, 0., 1.), near);
   vec3 real = pow(photo/vec3(.076,.116,.029), vec3(.72));
   vec3 grass = mix(vec3(.042,.092,.019), vec3(.064,.114,.026), clamp(n2.g*.55 + n3.g*.45, 0., 1.))*mix(vec3(1.), real, .4 + .6*near)*(1. + stripe)*(.92 + (n2.r*.55 + n1.r*.45)*.2)*uTone;
@@ -77,9 +78,9 @@ function pitch(scene, turf, club) {
   const M = 9, mat = new THREE.MeshLambertMaterial({ color: 0xffffff }), noise = noiseTex(); mat.userData.blades = turf;
   mat.onBeforeCompile = s => {
     s.uniforms.uNoise = { value: noise }; s.uniforms.uTurf = { value: turf }; s.uniforms.uTile = { value: TILE };
-    s.uniforms.uTone = { value: new THREE.Vector3(...club.grass.tone) }; s.uniforms.uPatches = { value: club.grass.patches }; s.uniforms.uCheck = { value: club.grass.check };
+    s.uniforms.uTone = { value: new THREE.Vector3(...club.grass.tone) }; s.uniforms.uPatches = { value: club.grass.patches }; s.uniforms.uMow = { value: new THREE.Vector3(...club.grass.mow) }; s.uniforms.uLean = { value: club.grass.mow[3] };
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = vec2(position.x, -position.y);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise,uTurf; uniform float uTile,uPatches,uCheck; uniform vec3 uTone; varying vec2 vP;').replace('#include <map_fragment>', GRASS);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise,uTurf; uniform vec3 uMow; uniform float uLean,uTile,uPatches; uniform vec3 uTone; varying vec2 vP;').replace('#include <map_fragment>', GRASS);
   };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(W + 2 * M, L + 2 * M), mat); m.rotation.x = -Math.PI / 2; m.receiveShadow = true; scene.add(m);
   const track = new THREE.Mesh(new THREE.PlaneGeometry(260, 300), new THREE.MeshLambertMaterial({ color: club.around })); track.rotation.x = -Math.PI / 2; track.position.y = -.05; scene.add(track);
@@ -167,7 +168,7 @@ export function buildStadium(scene, renderer, crowdTex, turf, club) {
   }
   if (club.house) {                                                                // המועדון: בית קטן מאחורי הפינה
     const box = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), lam(c)); m.position.set(x, y, z); scene.add(m); };
-    box(15, 3.6, 7, 0xe6ddc8, 27, 1.8, -70); box(16, .5, 8, 0xa4553a, 27, 3.85, -70); for (const x of [22, 27, 32]) box(2, 1.4, .1, 0x35505c, x, 2, -66.45);
+    box(15, 5.2, 7, 0xe6ddc8, 27, 2.6, -73); box(16, .5, 8, 0xa4553a, 27, 5.4, -73); for (const x of [22, 27, 32]) box(2, 1.4, .1, 0x35505c, x, 4.1, -69.45);
   }
 
   // שלטים סביב המגרש

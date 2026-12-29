@@ -12,7 +12,7 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   document.documentElement.classList.add("sb");
   document.addEventListener("DOMContentLoaded", function(){
     document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sbMark" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="-.886 0 0 0 1  0 -.659 0 0 .824  0 0 -.176 0 .247  0 0 0 1 0"/></filter></svg><canvas id="sbBack" width="1" height="1" aria-hidden="true"></canvas>');
-    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = "#1D4535"; c.fillRect(0, 0, 1, 1);
+    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = "#375229"; c.fillRect(0, 0, 1, 1);
   });
 }
 </script>
@@ -34,7 +34,7 @@ try { if (sessionStorage.getItem("leagueView")) PFX = "pview."; } catch(e){}
 // צבע הליגה כבר מהרגע הראשון, בלי הבהוב
 try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.getItem(PFX + "team")) || {}).n || 0); } catch(e){}
 </script>
-<meta name="theme-color" content="#1D4535">
+<meta name="theme-color" content="#375229">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,19 +58,20 @@ try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
 /* צבעים מ־docs/design.md ("לוח טקטיקה") */
 :root{
-  --board:#1D4535; --board-2:#24533F; --board-dark:#173A2C;
-  --chalk:#F2EFE6; --chalk-muted:#C5CFC3; --marker:#FFD23F; --on-marker:#1D2A12;
+  --board:#375229; --board-2:#273C1D; --board-dark:#203119; --card:var(--board-2);
+  --chalk:#F2EFE6; --chalk-muted:#D9E1D5; --marker:#FFD23F; --on-marker:#1D2A12;
   --away:#F08A4B; --dash:2px dashed rgba(242,239,230,.55);
 }
 /* הלוח מקבל את צבעי הליגה. הצהוב של "אתה" ושל הכפתורים לא משתנה אף פעם */
-html[data-lg="1"]{--board:#1B3E4C; --board-2:#214B5B; --board-dark:#15323E}
-html[data-lg="2"]{--board:#1A2F55; --board-2:#213A67; --board-dark:#142544}
-html[data-lg="3"]{--board:#24262E; --board-2:#2F323C; --board-dark:#1A1C22}
-html[data-lg="4"]{--board:#17286B; --board-2:#1E3382; --board-dark:#111F56}
+html[data-lg="1"]{--board:#2B4C25; --board-2:#1D3619; --board-dark:#172B14}
+html[data-lg="2"]{--board:#154C24; --board-2:#0C3618; --board-dark:#0B2A13}
+html[data-lg="3"]{--board:#003720; --board-2:#002211; --board-dark:#00170A}
+html[data-lg="4"]{--board:#004D1F; --board-2:#003713; --board-dark:#002B0F}
 #s-home .head{position:relative;isolation:isolate;align-items:flex-end;min-height:118px;margin-bottom:4px}
 .club-top{position:absolute;z-index:-1;inset:calc(-16px - env(safe-area-inset-top,0px)) -16px -16px;overflow:hidden;pointer-events:none}
 .club-top canvas{position:absolute;left:0;bottom:-26%;width:100%;height:auto;min-height:126%;object-fit:cover}
-.club-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,14,20,.18),rgba(8,14,20,.34) 52%,var(--board) 100%)}
+.club-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,14,20,.18),rgba(8,14,20,.46) 52%,rgba(8,14,20,.12) 100%)}
+.club-top{-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
 #s-home .head h1,#s-home .head p{text-shadow:0 1px 6px rgba(0,0,0,.75)}
 #s-home .head .muted{color:var(--chalk)}
 *,*::before,*::after{box-sizing:border-box}
@@ -93,7 +94,7 @@ button:focus-visible,input:focus-visible,label:focus-within,a:focus-visible{outl
 .primary:disabled{opacity:.4;cursor:default}
 .secondary{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:var(--dash);border-radius:4px;background:transparent;
   font-size:17px;font-weight:600;margin-top:10px}
-.card{border:var(--dash);border-radius:4px;background:var(--board-2);padding:14px 16px}
+.card{border:var(--dash);border-radius:4px;background:var(--card);padding:14px 16px}
 .section-gap{margin-top:18px}
 .row{display:flex;align-items:center;gap:10px}
 .spacer{flex:1}
@@ -133,14 +134,14 @@ body.lv.has-tabs .app{padding-bottom:calc(252px + env(safe-area-inset-bottom,0px
 .steps i{flex:1;height:5px;border-radius:2px;background:rgba(242,239,230,.2)}
 .steps i.on{background:var(--marker)}
 .choices{display:flex;flex-direction:column;gap:8px;margin-top:16px}
-.choice{min-height:58px;border:var(--dash);border-radius:4px;background:var(--board-2);font-size:18px;font-weight:600;text-align:start;padding:10px 16px}
+.choice{min-height:58px;border:var(--dash);border-radius:4px;background:var(--card);font-size:18px;font-weight:600;text-align:start;padding:10px 16px}
 .choice[aria-pressed="true"]{background:var(--marker);color:var(--on-marker);border-color:var(--marker)}
 .choices.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.field{width:100%;min-height:58px;margin-top:16px;border:var(--dash);border-radius:4px;background:var(--board-2);color:var(--chalk);
+.field{width:100%;min-height:58px;margin-top:16px;border:var(--dash);border-radius:4px;background:var(--card);color:var(--chalk);
   font:inherit;font-size:20px;font-weight:600;padding:10px 16px}
 .field::placeholder{color:rgba(242,239,230,.45)}
 #obBody .sty-q{font-size:min(7.5vw,38px)}
-.pz-stage{position:relative;height:360px;margin:10px -4px 0;overflow:hidden;border-radius:6px;perspective:760px;background:radial-gradient(120% 70% at 50% 0,#2C6149 0,#1D4535 60%,#173A2C 100%);touch-action:manipulation}
+.pz-stage{position:relative;height:360px;margin:10px -4px 0;overflow:hidden;border-radius:6px;perspective:760px;background:var(--card);touch-action:manipulation}
 .pz-world{position:absolute;inset:0 6%;transform-style:preserve-3d;transform-origin:50% 50%;transform:translateY(-3%) rotateX(38deg);transition:transform .75s cubic-bezier(.22,.8,.24,1)}
 .pz-world canvas.grass{position:absolute;pointer-events:none;inset:0;width:100%;height:100%;border-radius:4px}
 .pz-stage[data-zone="att"] .pz-world{transform:translateY(19%) scale(1.1) rotateX(26deg)}
@@ -206,7 +207,7 @@ h1.tight+.muted{display:none}
 .badge-streak{display:flex;align-items:center;gap:4px;padding:6px 12px 6px 10px;border:var(--dash);border-radius:4px;
   background:var(--board-2);font-family:"Secular One",sans-serif;font-size:26px;line-height:1;color:var(--marker);flex-shrink:0}
 .badge-streak svg{display:block}
-.daily{margin-top:18px;border:var(--dash);border-radius:4px;background:var(--board-2);padding:18px}
+.daily{margin-top:18px;border:var(--dash);border-radius:4px;background:var(--card);padding:18px}
 .daily .k{font-size:14px;font-weight:700;color:var(--chalk-muted)}
 .daily .big{font-family:"Secular One",sans-serif;font-size:36px;line-height:1.1;margin:2px 0 4px}
 .daily.done .big{font-size:28px}
@@ -217,13 +218,13 @@ h1.tight+.muted{display:none}
 .week{display:flex;gap:6px;margin-top:10px}
 .week i{flex:1;height:10px;border-radius:2px;background:rgba(242,239,230,.18)}
 .week i.on{background:var(--marker)}
-.two .secondary{margin:0;min-height:64px;background:var(--board-2);font-size:15px}
+.two .secondary{margin:0;min-height:64px;background:var(--card);font-size:15px}
 .coach{margin-top:18px}
 .coach .k{font-size:13px;font-weight:700;color:var(--chalk-muted);margin-bottom:4px}
 
 /* מצבים */
 .modes{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.mode{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:start;border:var(--dash);border-radius:4px;background:var(--board-2);padding:10px 14px}
+.mode{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;text-align:start;border:var(--dash);border-radius:4px;background:var(--card);padding:10px 14px}
 .mode:disabled{opacity:.75;cursor:default}
 .mode.fresh{border:2px solid var(--marker)}
 .mode .ic{width:42px;height:42px;border-radius:4px;background:var(--board-dark);display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -235,7 +236,7 @@ h1.tight+.muted{display:none}
 .record{display:inline-block;background:var(--marker);color:var(--on-marker);font-weight:700;border-radius:4px;padding:4px 12px;margin-top:10px}
 
 /* בדיקה לאייל + שליחה */
-.panel-card{margin-top:18px;border:2px solid var(--marker);border-radius:4px;background:var(--board-2);padding:16px}
+.panel-card{margin-top:18px;border:2px solid var(--marker);border-radius:4px;background:var(--card);padding:16px}
 .panel-card .k{font-size:13px;font-weight:700;color:var(--marker)}
 .panel-card h3{margin:2px 0 4px}
 .panel-card .bar{height:8px;border-radius:2px;background:rgba(242,239,230,.18);overflow:hidden;margin:10px 0 2px}
@@ -244,12 +245,12 @@ h1.tight+.muted{display:none}
 .panel-card .row2 .primary,.panel-card .row2 .secondary{margin-top:10px;min-height:50px;font-size:16px}
 .disagree{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border:var(--dash);border-radius:4px;background:transparent;font-size:16px;font-weight:600}
 .disagree[aria-pressed="true"]{background:var(--chalk);color:var(--board);border-color:var(--chalk)}
-.note{width:100%;min-height:96px;margin-top:10px;border:var(--dash);border-radius:4px;background:var(--board-2);color:var(--chalk);font:inherit;padding:10px 12px;resize:vertical}
+.note{width:100%;min-height:96px;margin-top:10px;border:var(--dash);border-radius:4px;background:var(--card);color:var(--chalk);font:inherit;padding:10px 12px;resize:vertical}
 .preview-msg{white-space:pre-wrap;direction:rtl;font-size:13px;line-height:1.45;max-height:220px;overflow:auto;background:var(--board-dark);border-radius:4px;padding:10px 12px;margin-top:12px;color:var(--chalk-muted)}
 .wa{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
 
 /* סרגל זמן החלטה */
-.secs{border:var(--dash);border-radius:4px;background:var(--board-2);padding:14px 16px;margin:16px 0}
+.secs{border:var(--dash);border-radius:4px;background:var(--card);padding:14px 16px;margin:16px 0}
 .secs .k{font-weight:700}
 .secs .val{font-family:"Secular One",sans-serif;font-size:40px;line-height:1.1;color:var(--marker);font-variant-numeric:tabular-nums}
 .secs .val small{font-family:"Assistant",sans-serif;font-size:18px;font-weight:600;color:var(--chalk)}
@@ -274,7 +275,7 @@ body.wide .q-opts{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 .q-count{position:absolute;right:12px;bottom:12px;font-family:"Secular One",sans-serif;font-size:28px;color:var(--marker);pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.6)}
 
 .lvl-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
-.lvl-pick button{min-height:64px;border:var(--dash);border-radius:4px;background:var(--board-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px}
+.lvl-pick button{min-height:64px;border:var(--dash);border-radius:4px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:700;font-size:16px}
 .lvl-pick button[aria-pressed="true"]{background:var(--marker);color:var(--on-marker);border-color:var(--marker)}
 .lvl-pick .dots i{background:rgba(242,239,230,.3)}
 .lvl-pick button[aria-pressed="true"] .dots i{background:rgba(29,42,18,.3)}
@@ -283,7 +284,7 @@ body.wide .q-opts{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 
 /* התקדמות */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
-.tile{border:var(--dash);border-radius:4px;background:var(--board-2);padding:12px 14px}
+.tile{border:var(--dash);border-radius:4px;background:var(--card);padding:12px 14px}
 .tile .v{font-family:"Secular One",sans-serif;font-size:32px;line-height:1.1;color:var(--marker);font-variant-numeric:tabular-nums}
 .tile .l{font-size:14px;color:var(--chalk-muted)}
 .chart{margin-top:18px}
@@ -379,7 +380,7 @@ body.wide .q-opts{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
 .group h3{margin-bottom:8px}
 .list{display:flex;flex-direction:column;gap:8px}
 .item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;text-align:start;
-  border:var(--dash);border-radius:4px;background:var(--board-2);padding:10px 14px;font-size:16px;font-weight:600}
+  border:var(--dash);border-radius:4px;background:var(--card);padding:10px 14px;font-size:16px;font-weight:600}
 .badge{font-size:13px;font-weight:700;border-radius:4px;padding:2px 8px;background:var(--board-dark);color:var(--chalk-muted);white-space:nowrap}
 .badge.mark{background:var(--marker);color:var(--on-marker)}
 
@@ -403,7 +404,7 @@ canvas{display:block;width:100%}
 .concealed{visibility:hidden}
 .scan{display:block;width:100%;min-height:56px;border:var(--dash);border-radius:4px;background:transparent;font-size:18px;font-weight:700;margin:0 0 10px}
 .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.options button{min-height:46px;border:var(--dash);background:var(--board-2);border-radius:4px;font-size:15px;font-weight:600;padding:4px 8px;line-height:1.2;white-space:pre-line}
+.options button{min-height:46px;border:var(--dash);background:var(--card);border-radius:4px;font-size:15px;font-weight:600;padding:4px 8px;line-height:1.2;white-space:pre-line}
 .options button:active{background:var(--board-dark)}
 /* המקום של התשובות אף פעם לא ריק: לפני העצירה רואים מסגרות בלי טקסט, ואחרי הבחירה מה נבחר */
 .options.concealed{visibility:visible}
@@ -444,7 +445,7 @@ canvas{display:block;width:100%}
 
 /* חלון תוצאה */
 .sheet-wrap{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(6,16,11,.5)}
-.sheet{width:100%;max-width:520px;max-height:80vh;overflow:auto;background:var(--board-2);border-top:6px solid var(--marker);
+.sheet{width:100%;max-width:520px;max-height:80vh;overflow:auto;background:var(--card);border-top:6px solid var(--marker);
   border-radius:8px 8px 0 0;padding:20px 20px calc(18px + env(safe-area-inset-bottom,0px));animation:up .28s ease-out}
 .sheet.bad{border-top-color:var(--chalk)}
 .sheet h2{font-size:30px}
@@ -453,9 +454,9 @@ canvas{display:block;width:100%}
 
 /* מגרש על כל המסך. טלפון לאורך: הכותרת יורדת ברגע שהמהלך מתחיל, ונשאר רק כפתור היציאה מעל המגרש */
 #s-play.live .top{position:absolute;z-index:3;left:0;right:0;top:env(safe-area-inset-top,0px);padding:6px 10px;margin:0;pointer-events:none}
-#s-play.live .top .x{pointer-events:auto;margin-inline-start:auto;border-radius:4px;background:rgba(23,58,44,.82);flex-shrink:0}
+#s-play.live .top .x{pointer-events:auto;margin-inline-start:auto;border-radius:4px;background:rgba(0,20,11,.72);flex-shrink:0}
 #s-play.live #pTitle:not(.ask){display:none}
-#s-play.live #pTitle.ask{background:rgba(23,58,44,.92);border-radius:4px;padding:6px 10px;margin-inline-end:8px}
+#s-play.live #pTitle.ask{background:rgba(0,20,11,.86);border-radius:4px;padding:6px 10px;margin-inline-end:8px}
 #s-play.live .stage{margin-top:-16px}
 #s-play.live .caption,#s-play.live .hint{top:62px}
 .app:has(#s-play.live:not([hidden])),.app:has(#s-q:not([hidden])){padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
@@ -494,7 +495,7 @@ body.wide .sheet{width:var(--side);max-height:none;border-radius:0;padding:16px 
 .step{font-size:15px;font-weight:700;color:var(--marker);margin:0 0 2px}
 
 /* משימה למגרש */
-.field-card{margin-top:14px;border:2px solid var(--marker);border-radius:4px;background:var(--board-2);padding:14px 16px}
+.field-card{margin-top:14px;border:2px solid var(--marker);border-radius:4px;background:var(--card);padding:14px 16px}
 .field-card .k{font-size:13px;font-weight:700;color:var(--marker)}
 .field-card .v{font-family:"Secular One",sans-serif;font-size:21px;line-height:1.3;margin:2px 0 4px}
 
@@ -511,7 +512,7 @@ body.wide .sheet{width:var(--side);max-height:none;border-radius:0;padding:16px 
 
 /* רצף — השתלטות על המסך */
 .fx{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  background:radial-gradient(circle at 50% 42%, #2c6a50 0%, var(--board) 55%, #10291f 100%);text-align:center;padding:24px;overflow:hidden}
+  background:radial-gradient(circle at 50% 42%, rgba(0,14,6,.12) 0%, rgba(0,14,6,.42) 55%, rgba(0,14,6,.72) 100%), var(--grass,none) center/cover var(--board);text-align:center;padding:24px;overflow:hidden}
 .fx-flame{width:120px;height:120px;transform:scale(.3);opacity:0}
 .fx.play .fx-flame{animation:flameIn .5s .1s cubic-bezier(.2,1.6,.4,1) forwards, flicker 1.2s 1s ease-in-out infinite}
 .odo{position:relative;height:190px;width:100%;overflow:hidden;margin-top:-6px}
@@ -563,7 +564,11 @@ a.secondary{color:inherit;text-decoration:none}
 /* גלקסי: ראו ההסבר בראש הקובץ */
 .sb .primary,.sb .steps i.on,.sb .choice[aria-pressed="true"],.sb .week i.on,.sb .record,.sb .panel-card .bar i,.sb .q-grade.good,.sb .lvl-pick button[aria-pressed="true"],.sb .cal i.on,.sb .badge.mark,.sb .hint,.sb .caption.good,.sb .timer>i,.sb .options.done button.right,.sb .chip.mark,.sb .dots i.on,.sb .res-list .mk.ok{background:#000;color:#fff;border-color:#000;filter:url(#sbMark)}
 .sb body{background:none}
-#sbBack{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#sbBack{position:fixed;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover}
+/* הדשא של הליגה: grassPage() ו-grassCard(). בגלקסי הדשא מצויר ב-sbBack */
+body{background:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--grass,none) center/cover no-repeat}
+.sb body::before{display:none}
 </style>
 </head>
 <body>
@@ -573,7 +578,7 @@ a.secondary{color:inherit;text-decoration:none}
   <!-- ============ מסך פתיחה ============ -->
   <section id="s-splash" hidden>
     <svg class="logo" viewBox="0 0 120 120" role="img" aria-label="Pressure">
-      <rect x="3" y="3" width="114" height="114" rx="6" fill="#24533F" stroke="rgba(242,239,230,.6)" stroke-width="2.5" stroke-dasharray="8 6"/>
+      <rect x="3" y="3" width="114" height="114" rx="6" style="fill:var(--board-dark)" stroke="rgba(242,239,230,.6)" stroke-width="2.5" stroke-dasharray="8 6"/>
       <g fill="none" stroke="rgba(242,239,230,.35)" stroke-width="1.5"><line x1="10" y1="60" x2="110" y2="60"/><circle cx="60" cy="60" r="13"/></g>
       <path class="arrow" d="M38 86 C 48 58, 70 46, 88 36" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round"/>
       <path d="M81 31 L92 33 L86 43" fill="none" stroke="#FFD23F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -594,7 +599,7 @@ a.secondary{color:inherit;text-decoration:none}
   <!-- לפני תרחישי המיון -->
   <section id="s-calibIntro" hidden>
     <svg class="hero-pitch" viewBox="0 0 340 170" aria-hidden="true">
-      <rect x="1" y="1" width="338" height="168" rx="4" fill="#24533F" stroke="rgba(242,239,230,.55)" stroke-width="2" stroke-dasharray="6 5"/>
+      <rect x="1" y="1" width="338" height="168" rx="4" style="fill:var(--board-dark)" stroke="rgba(242,239,230,.55)" stroke-width="2" stroke-dasharray="6 5"/>
       <g fill="none" stroke="rgba(242,239,230,.7)" stroke-width="1.5"><line x1="170" y1="10" x2="170" y2="160"/><circle cx="170" cy="85" r="26"/>
       <rect x="10" y="45" width="40" height="80"/><rect x="290" y="45" width="40" height="80"/></g>
       <path d="M120 110 C 150 70, 200 60, 245 70" fill="none" stroke="#FFD23F" stroke-width="3" stroke-dasharray="7 6"/>
@@ -1149,7 +1154,7 @@ function shirt(yellow){
 }
 function grass(){
   var c = cnv(340, 460), g = c.g, i; c.className = "grass";
-  for (i = 0; i < 9; i++){ g.fillStyle = i % 2 ? "#2B6349" : "#24573F"; g.fillRect(0, i * 460 / 9, 340, 52); }
+  for (i = 0; i < 9; i++){ g.fillStyle = i % 2 ? "#41663A" : "#36572F"; g.fillRect(0, i * 460 / 9, 340, 52); }
   g.strokeStyle = "rgba(242,239,230,.8)"; g.lineWidth = 3; g.strokeRect(6, 6, 328, 448);
   g.beginPath(); g.moveTo(6, 230); g.lineTo(334, 230); g.stroke(); g.beginPath(); g.arc(170, 230, 44, 0, 7); g.stroke();
   [[0,1],[460,-1]].forEach(function(e){ var y = function(v){ return e[0] + e[1] * v; };
@@ -1227,7 +1232,7 @@ function ballAt(A, x){
 }
 function drawAct(c, A, x){
   var g = c.g, i, goalIn = A.g === "t" && typeof A.b[A.b.length - 1][1] === "number", tEnd = A.b[A.b.length - 1][0];
-  for (i = 0; i < 5; i++){ g.fillStyle = i % 2 ? "#2B6349" : "#24573F"; g.fillRect(0, i * 24, 160, 24); }
+  for (i = 0; i < 5; i++){ g.fillStyle = i % 2 ? "#41663A" : "#36572F"; g.fillRect(0, i * 24, 160, 24); }
   g.strokeStyle = "rgba(242,239,230,.5)"; g.lineWidth = 1.5; g.strokeRect(4, A.g === "b" ? -10 : 6, 152, A.g ? 124 : 200);
   if (A.g){ var up = A.g === "t"; g.strokeRect(36, up ? 6 : 78, 88, 36); g.strokeRect(58, up ? 6 : 100, 44, 14);
     g.strokeStyle = "#F2EFE6"; g.lineWidth = 3; g.beginPath(); g.moveTo(60, up ? 5 : 115); g.lineTo(100, up ? 5 : 115); g.stroke();
@@ -1893,16 +1898,41 @@ function clubScene(l, shirt, cls){     // shirt: עם החולצה של השחק
   return c;
 }
 // ---------- אותו אצטדיון ואותם מדים על המגרש שמלמעלה ----------
-var TURF = [["#4A5B38", "#46573A"], ["#28583F", "#24533F"], ["#275E42", "#215239"], ["#24644A", "#1E533B"], ["#23694A", "#1B553A"]], turf = null;
+var TURF = [["#3F5A31", "#39542C"], ["#365831", "#2A4B25"], ["#235930", "#134A23"], ["#0B432B", "#00351F"], ["#025C2C", "#004B1C"]], TURF_CARD = [["#2E4423", "#293F1E"], ["#264121", "#1C3718"], ["#154120", "#073616"], ["#002D1A", "#002210"], ["#00431D", "#003610"]], turf = null;
 function clubLevel(){ var s = store.get("team", null); return s ? s.n : 0; }
 function clubPlay(){ return session && session.kind === "trial" && session.match ? session.match.to : clubLevel(); }   // המבחן משוחק כבר באצטדיון הבא
 function clubKit(){ return KITS[clubPlay()]; }
-var CLUB_BOARD = ["#1D4535", "#1B3E4C", "#1A2F55", "#24262E", "#17286B"];
+var CLUB_BOARD = ["#375229", "#2B4C25", "#154C24", "#003720", "#004D1F"];
+function mow(g, l, x0, y0, w, h, T2){      // הכיסוח: בליגה א׳ בלי פסים, אחר כך פסים רחבים, פסים צפופים, משבצות, ויהלומים בנבחרת
+  var i, j, q; T2 = T2 || TURF[l]; g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = T2[1]; g.fillRect(x0, y0, w, h); g.fillStyle = T2[0];
+  if (l === 1) for (i = 0; i < 8; i += 2) g.fillRect(x0, y0 + i * h / 8, w, h / 8);
+  if (l === 2) for (i = 0; i < 18; i += 2) g.fillRect(x0, y0 + i * h / 18, w, h / 18);
+  if (l === 3) for (i = 0; i < 14; i++) for (j = i % 2; j < 8; j += 2) g.fillRect(x0 + j * w / 8, y0 + i * h / 14, w / 8 + .5, h / 14 + .5);
+  if (l === 4){ q = w / 4.5; g.globalAlpha = .62; [1, -1].forEach(function(s){ for (i = -h; i < w + h; i += q){ g.beginPath(); g.moveTo(x0 + i, y0); g.lineTo(x0 + i + q / 2, y0); g.lineTo(x0 + i + q / 2 + s * h * .62, y0 + h); g.lineTo(x0 + i + s * h * .62, y0 + h); g.fill(); } }); }
+  g.restore();
+}
+function blades(g, l, W, H, a){ var r = seeded(l + 40), i, n = W * H / 52, k; for (k = 0; k < 2; k++){ g.fillStyle = k ? "rgba(255,255,210," + a + ")" : "rgba(0,20,0," + a * 1.5 + ")"; for (i = 0; i < n; i++) g.fillRect(r() * W, r() * H, .8, 1.6 + r() * 2.2); } }
+function wornGrass(g, W, H, k){ var r = seeded(9), i; for (i = 0; i < 9; i++){ var x = r() * W, y = r() * H, R = W * (.1 + r() * .16), a = g.createRadialGradient(x, y, 0, x, y, R); a.addColorStop(0, "rgba(134,108,66," + k + ")"); a.addColorStop(1, "rgba(134,108,66,0)"); g.fillStyle = a; g.fillRect(x - R, y - R, 2 * R, 2 * R); } }
+function grassCard(l){
+  var W = 400, H = 760, c = h("canvas"), g = c.getContext("2d"); c.width = W * 1.3; c.height = H * 1.3; g.scale(1.3, 1.3);
+  mow(g, l, 0, 0, W, H, TURF_CARD[l]); if (!l) wornGrass(g, W, H, .16); blades(g, l, W, H, .03); return c;
+}
+function grassPage(l){
+  var W = 520, H = 1000, q = 1.3, c = h("canvas"), g = c.getContext("2d"), a; c.width = W * q; c.height = H * q; g.scale(q, q);
+  mow(g, l, 0, 0, W, H); if (!l) wornGrass(g, W, H, .22); blades(g, l, W, H, [.09, .06, .05, .045, .05][l]);
+  // האור: יום, שקיעה, זרקורים
+  if (l < 2){ a = g.createLinearGradient(0, 0, W * .4, H); a.addColorStop(0, l ? "rgba(255,160,90,.15)" : "rgba(255,250,205,.13)"); a.addColorStop(.6, "rgba(0,0,0,0)"); a.addColorStop(1, l ? "rgba(10,14,40,.25)" : "rgba(0,0,0,.08)"); g.fillStyle = a; g.fillRect(0, 0, W, H); }
+  else { [0, W].forEach(function(x){ a = g.createRadialGradient(x, 60, 0, x, 60, 520); a.addColorStop(0, "rgba(235,255,220," + [0, 0, .13, .18, .14][l] + ")"); a.addColorStop(1, "rgba(235,255,220,0)"); g.fillStyle = a; g.fillRect(0, 0, W, H); });
+    a = g.createRadialGradient(W / 2, H * .42, 180, W / 2, H * .42, 720); a.addColorStop(0, "rgba(0,8,6,0)"); a.addColorStop(1, "rgba(0,8,6," + [0, 0, .28, .42, .30][l] + ")"); g.fillStyle = a; g.fillRect(0, 0, W, H); }
+  return c;
+}
 function clubTheme(){          // צבע הלוח בכל המסכים. במבחן עלייה כבר של הליגה הבאה
   var l = String(clubPlay()), root = document.documentElement, m = document.querySelector('meta[name="theme-color"]'), b = document.getElementById("sbBack");
-  if (root.getAttribute("data-lg") === l && m.content === CLUB_BOARD[l]) return;
+  if (clubTheme.l === l) return; clubTheme.l = l;
   root.setAttribute("data-lg", l); m.content = CLUB_BOARD[l];
-  if (b){ var g = b.getContext("2d"); g.fillStyle = CLUB_BOARD[l]; g.fillRect(0, 0, 1, 1); }
+  var page = grassPage(+l), url = function(c){ return "url(" + c.toDataURL("image/jpeg", .86) + ")"; };
+  if (b){ b.width = page.width; b.height = page.height; b.getContext("2d").drawImage(page, 0, 0); return; }
+  root.style.setProperty("--grass", url(page)); root.style.setProperty("--card", url(grassCard(+l)) + " center top/max(100%,400px) auto");
 }
 function clubTop(){            // האצטדיון של הליגה מאחורי הברכה בבית
   var head = document.querySelector("#s-home .head"), old = head.querySelector(".club-top"), l = clubLevel(), box, c;
@@ -1918,7 +1948,7 @@ function drawTurf(){          // הרקע לא זז, אז מציירים אות�
     var c = document.createElement("canvas"); c.width = canvas.width; c.height = canvas.height; c.key = key; turf = c;
     var g = c.getContext("2d"), r = seeded(l + 11), T2 = TURF[l], i, j, n = l > 2 ? 14 : 12, x0 = X(0) - PX * .012, x1 = X(1) + PX * .012, y0 = Y(-0.027), y1 = Y(1.027); g.scale(q, q);
     g.fillStyle = T2[1]; g.fillRect(0, 0, W, H);
-    for (i = 0; i < n; i++) if (l) for (j = 0; j < (l > 2 ? 8 : 1); j++){ if ((i + j) % 2) continue; g.fillStyle = T2[0]; var w = (X(1) - X(0)) / (l > 2 ? 8 : 1); g.fillRect(X(0) + j * w, Y(i / n), w, Y((i + 1) / n) - Y(i / n)); }
+    mow(g, l, X(0), Y(0), X(1) - X(0), Y(1) - Y(0));
     if (!l) [[.5, .97], [.5, .03], [.5, .5], [.44, .9], [.57, .1], [.3, .62], [.72, .4], [.6, .74]].forEach(function(p){ var R = PX * (.07 + r() * .07), a = g.createRadialGradient(X(p[0]), Y(p[1]), 0, X(p[0]), Y(p[1]), R); a.addColorStop(0, "rgba(128,104,64,.42)"); a.addColorStop(1, "rgba(128,104,64,0)"); g.fillStyle = a; g.fillRect(X(p[0]) - R, Y(p[1]) - R, R * 2, R * 2); });
     // יציעים מאחורי הקווים: בליגה א׳ כמה אנשים ליד הגדר, ובנבחרת הכל מלא
     var gap = PX * (l ? .035 : .05), step = Math.max(6, PX * .019);

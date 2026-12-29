@@ -1,9 +1,9 @@
 // ה-v בכתובות: מעלים אותו בכל פרסום, בכל הקבצים יחד, כדי שהדפדפן לא יישאר עם גרסה ישנה
 import * as THREE from './lib/three-lite.min.js';
-import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove, firstPass, tightMarks, carryOn } from './logic.js?v=29';
-import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=29';
-import { buildStadium, groundShadows, effects } from './stadium.js?v=29';
-import { league } from './club.js?v=24';
+import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove, firstPass, tightMarks, closeUp, carryOn } from './logic.js?v=31';
+import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=31';
+import { buildStadium, groundShadows, effects } from './stadium.js?v=31';
+import { league } from './club.js?v=31';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), msg = $('msg'), tags = $('tags'), press = $('press');
@@ -115,7 +115,7 @@ const spotOf = id => id === 'goal' ? { x: 0, y: 2.7, z: -L / 2 } : arrows[id] ? 
 // החצים מופיעים כשהוא קרוב, תמיד שניהם, כך שהם לא רמז לתשובה
 function showMoves(on) {
   const p = play?.presser && players[play.presser], me = players.me, near = on && p && Math.hypot(p.px - me.px, p.pz - me.pz) < 13 && t > play.T - 900;
-  for (const id in arrows) { const a = arrows[id]; a.visible = !!near && can(id); if (!a.visible) continue;
+  for (const id in arrows) { const a = arrows[id]; a.visible = !!near && can(id) && (!queued || queued === id); if (!a.visible) continue;
     const h = Math.atan2(p.px - me.px, -(p.pz - me.pz)), k = id === 'beatR' ? 1 : -1; a.position.set(p.px, .05, p.pz); a.rotation.y = -h; a.tip = [Math.cos(h) * k * 1.6, Math.sin(h) * k * 1.6]; a.material.opacity = queued ? queued === id ? 1 : .25 : .75 + Math.sin(performance.now() / 180) * .2; }
   frame.visible = on && can('goal') && (aimed === 'goal' || queued === 'goal');
 }
@@ -213,7 +213,7 @@ const name = id => game === 'mark' ? txt(`${sc.id}.opt.${id}`) || 'היריב' :
 const STATES = {
   cut: ['יירטו לך את המסירה', 'היה יריב על הקו, והוא הגיע לכדור ראשון.'],
   tight: ['הוא קיבל עם שחקן צמוד', 'המסירה הגיעה, אבל לא נשאר לו זמן לעשות איתה משהו.'],
-  free: ['הכדור נשאר אצלכם', 'הוא קיבל פנוי. מסירה בטוחה.']
+  free: ['הכדור נשאר אצלכם, אבל היה עדיף אחרת', 'הוא קיבל פנוי. מסירה בטוחה.']
 };
 // בעיטה ומעבר שחקן שנכשלו, כשלמהלך אין הסבר משלו
 const FAILS = { block: ['חסמו לך את הבעיטה', 'היה שחקן שלהם בדרך לשער.'], save: ['השוער עצר', 'משם השוער מספיק להגיע לשתי הפינות.'], shut: ['הוא לקח לך את הכדור', 'הלכת בדיוק לצד שהוא סגר.'], cover: ['עברת אחד, והשני חיכה', 'היה עוד שחקן שלהם מאחוריו.'], free: ['עברת אותו', 'הצד הזה היה פתוח.'] };
@@ -236,14 +236,26 @@ function choice(id) {
 const right = () => sc.options.find(o => o.id === sc.correctOptionId);
 
 function say(text, kind = '') { msg.textContent = text; msg.className = kind; }
-// מיד אחרי הבחירה: טובה או לא, בלי לחכות לסוף המהלך (בקשה של אייל). מה שקרה בפועל מתווסף מתחת
+// הכיתוב, הצבע, הקהל והצליל מחכים לרגע שבו רואים מה קרה, כדי שיהיה מתח (בקשה של אייל, 29.12.2026). בלי מילים כמו "תשובה טובה"
 let verdict = null, told = false;
 function judge(o) {
-  const out = o?.outcome, best = o && o.id === sc.correctOptionId;
-  verdict = !o ? ['נגמר הזמן', 'bad'] : best && out.kind === 'good' ? ['תשובה טובה', 'good'] : best || o.id.startsWith('late:') ? ['רעיון טוב, אבל מאוחר מדי', 'bad'] : out.kind === 'bad' ? ['תשובה לא טובה', 'bad'] : ['אפשרי, אבל היה טוב יותר', ''];
-  say(...verdict);
+  const out = o?.outcome, best = o && o.id === sc.correctOptionId, slow = o && (best && out.kind !== 'good' || o.id.startsWith('late:'));
+  verdict = { kind: !o || slow || out.kind === 'bad' ? 'bad' : best ? 'good' : '', slow };
+  say(o ? '' : 'נגמר הזמן', o ? '' : 'bad');
 }
-function tell(text) { told = true; say('', verdict[1]); const b = document.createElement('b'); b.textContent = verdict[0]; msg.append(b, text); }
+// מתי מגלים: במסירה כשהכדור מגיע או נחטף, בבעיטה כשהוא נכנס או נעצר, בכדרור כשעוברים את היריב או מאבדים
+function tellAt(out) {
+  if (!decided || game === 'mark') return 450;
+  if (out.beat) return out.state === 'free' ? out.beat.past + 250 : out.beat.end;
+  return decided.target === 'goal' && out.goal ? out.goal.to : play.ballTrack(decideAt, out)?.[1]?.[0] || 450;
+}
+function tell(text) { say(verdict.slow ? 'איחרת. ' + text : text, verdict.kind); }
+function reveal(out) {
+  told = true; aim(null);
+  const text = decided ? decided.caption : txt(out.captionKey);
+  tell(out.goal && s < out.goal.to ? text.replace(/, (וזה |והוא מבקיע|הסתובב ובעט).*$/, '') : text);   // הגול עצמו נאמר רק כשהוא קורה
+  if (out.kind === 'good') { joyTo = 1; crowdLevel(.9, .2); hit('swell', .8); if (out.shot) cheer(); } else if (out.kind === 'bad' && !out.shot) hit('groan', .45);
+}
 function shout(text, dir, small) {
   hit(VOICE[text], .9, Math.sin(dir) * .8);
   const e = document.createElement('div');
@@ -303,7 +315,7 @@ function decide(target) {
   decideAt = Math.max(t, play.T); decided = target ? calc || choice(target) : null; s = 0;
   if (decided && !decided.outcome.beat) decided = { ...decided, outcome: realPace(decided.outcome, game === 'mark' ? 0 : HOLD * 1000 * Math.max(pace, .8), target === 'goal') };
   else if (decided) decided = { ...decided, outcome: realPace(decided.outcome) }; mode = 'after'; press.style.opacity = 0;
-  aim(null); showMoves(false); told = false; judge(decided);
+  aim(target && !target.startsWith('beat') ? target : null, true); showMoves(false); told = false; judge(decided);
   if (target?.startsWith('beat')) { drift = { x: 0, z: 0 }; const w = decided.outcome.beat.at / 1000 / Math.max(pace, .8); players.me.sway(-decided.outcome.beat.dir, w); if (decided.outcome.state !== 'shut') players[play.presser].sway(decided.outcome.beat.dir, w + .1, true); hit('touch', .8); }
   else if (target) game === 'mark' ? thump(420, .2, 0, .06) : setTimeout(() => hit(Math.random() < .5 ? 'kick' : 'kick2', .9, 0, .95 + Math.random() * .1), HOLD * 1000);
   const out = decided ? decided.outcome : sc.timeoutOutcome; events = ballEvents(play, decideAt, out, !decided); for (const id in players) players[id].quiet();
@@ -312,14 +324,16 @@ function decide(target) {
 // סימון החבר שהכי קרוב לאמצע המבט, בלי לרמוז מי התשובה
 let aimed = null;
 const eyes = id => id?.startsWith('beat') ? play.presser : id;   // על מי צריך להסתכל כדי לבחור בזה
-function aim(id) {
+// sure = כבר נבחר: טבעת לבנה עד שרואים מה קרה, בלי צבע שמגלה אם זה נכון
+function aim(id, sure = false) {
+  if (rings[id]) rings[id].material.color.setHex(sure ? 0xf2efe6 : 0xffd23f);
   if (aimed === id) return;
-  if (aimed) { if (rings[aimed]) rings[aimed].visible = false; tag(aimed); }
+  if (aimed) { if (rings[aimed]) { rings[aimed].visible = false; rings[aimed].material.color.setHex(0xffd23f); } tag(aimed); }
   aimed = id;
-  if (id) { if (rings[id]) rings[id].visible = true; if (game !== 'mark') tag(id, name(id)); }   // בשמירה השם היה מגלה את התשובה
+  if (id) { if (rings[id]) rings[id].visible = true; if (game !== 'mark' && !id.startsWith('beat')) tag(id, name(id)); }   // בשמירה השם היה מגלה את התשובה
 }
 function aimStep() {
-  if (queued) return aim(queued);
+  if (queued) return aim(queued, true);
   if (game === 'memory' || late) return aim(null);
   const me = play.live('me', t); let best = null, bd = .27;
   for (const id of game === 'mark' ? sc.candidates : play.home) { const d = Math.abs(angleDiff(bearing(me, play.live(id, t)), yaw)) + meters(me, play.live(id, t)) * .002 + (id === aimed ? -.03 : 0); if (d < bd) { bd = d; best = id; } }
@@ -347,10 +361,10 @@ function tapPlayer(px, py) {
   if (!best) return;
   if (game === 'mark') {
     if (!sc.candidates.includes(best)) return say('לא הוא. תחפש מי עוד מסוכן');
-    if (t < play.T) { queued = best; queuedAt = t; judge(choice(best)); } else decide(best);
+    if (t < play.T) { queued = best; queuedAt = t; say(''); } else decide(best);
     return;
   }
-  if (t < play.T) { queued = best; queuedAt = t; judge(choice(best)); } else decide(best);
+  if (t < play.T) { queued = best; queuedAt = t; say(''); } else decide(best);
 }
 
 // פעם ראשונה: המהלך מחכה עד שמחליקים ומסתכלים, ורק אז הכדור יוצא
@@ -640,14 +654,14 @@ function step(dt, real) {
     drawAll(id => play.live(id, play.T), dt); topCamera(dt);
   } else if (mode === 'after') {
     const out = decided ? decided.outcome : sc.timeoutOutcome;
-    if (out.goal && !reduced) dt *= 1 - .5 * smooth((s - out.goal.from + 160) / 120) * (1 - smooth((s - out.goal.from - 160) / 160));   // הילוך איטי לרגע, בבעיטה לשער
+    const slowAt = out.goal ? out.goal.from : decided?.target === 'goal' ? 0 : null; if (slowAt !== null && !reduced) dt *= 1 - .5 * smooth((s - slowAt + 160) / 120) * (1 - smooth((s - slowAt - 160) / 160));   // הילוך איטי לרגע, בבעיטה לשער
     s += dt * 1000 * Math.max(pace, .8);
     faceRun();
     const A = decided ? play.ballTrack(decideAt, out)?.[1]?.[0] || 0 : 0, H = HOLD * 1000 * Math.max(pace, .8), sb = !decided || out.beat || game === 'mark' || A <= H || s >= A ? s : s < H ? 0 : (s - H) * A / (A - H), get = id => play.after(id, decideAt, id === 'ball' ? sb : s, out, !decided);
     while (events.length && s >= events[0].at) { const e = events.shift(); if (e.do !== 'touch') players[e.id].start(e.do, 0, e.do === 'trap' ? ballMesh.position : null, !!e.to); if (e.do === 'tackle') turf(players[e.id].head, 1); if (e.to || e.look) { const q = players[e.id], w = bearing(get(e.id), e.to || e.look), v = Math.atan2(q.vx, -q.vz); q.aim = q.speed > 2.4 ? v + Math.max(-.8, Math.min(.8, angleDiff(w, v))) : w; }   /* תוך כדי ריצה הגוף לא מסתובב לגמרי */ from(e.id, e.do === 'kick' ? 'kick' : e.do === 'tackle' ? 'slide' : 'touch', 1); }
     if (out.shot && players.gk && !players.gk.move && s + shotSkip(out) > Math.max(out.shot.from + 60, out.shot.to - 560)) { players.gk.start('dive', out.shot.dir); hit('groan', .6); }
     if (out.goal && !players.gkA.move && s > out.goal.to - (out.goal.saved ? 430 : 380)) players.gkA.start('dive', out.goal.dir);
-    if (out.goal && s > out.goal.to && !out.goal.rung) { out.goal.rung = true; if (!out.goal.saved) { stadium.net?.(X(tracksEnd(out)), 1.2); thud(1); if (out.flow) { tell('גול!'); cheer(); } } }
+    if (out.goal && s > out.goal.to && !out.goal.rung) { out.goal.rung = true; if (!out.goal.saved) { stadium.net?.(X(tracksEnd(out)), 1.2); thud(1); if (!told) reveal(out); tell(decided && /גול|מבקיע|ובעט/.test(decided.caption) ? decided.caption : 'גול!'); cheer(); } }
     drawAll(get, dt, flight(out, sb + shotSkip(out)));
     // המצלמה עוברת מהכדור לשחקן שמוביל אותו, כדי שלא תקפוץ בכל נגיעה
     const h = play.keep(decideAt, out, !decided), bp = get('ball'), hp = h.id && s > h.at ? get(h.id) : bp, w = Math.min(1, Math.max(0, (s - h.at) / 500)), e = w * w * (3 - 2 * w), focus = [bp[0] + (hp[0] - bp[0]) * e, bp[1] + (hp[1] - bp[1]) * e];
@@ -656,10 +670,7 @@ function step(dt, real) {
     else { const g = bearing(get('me'), GOAL); pan(meters(get('me'), focus) <= 1.5 ? yaw : out.beat && !out.goal ? g + Math.max(-.6, Math.min(.6, angleDiff(want, g))) : want, dt, out.beat ? 2.4 : 4.6); }   // נחטף בכדרור: לא מסתובבים אחורה אחרי מי שחטף
     pitch += (-.04 - pitch) * dt * 4;
     eye(get('me'), focus, dt);
-    if (s > (out.goal && !out.flow ? out.goal.to + 80 : out.beat ? Math.min(out.durationMs - 500, 1200) : 450) && !told) {
-      tell(decided ? decided.caption : txt(out.captionKey));
-      if (out.kind === 'good') { joyTo = 1; crowdLevel(.9, .2); hit('swell', .8); if (out.shot || (out.goal && !out.flow)) cheer(); } else if (out.kind === 'bad' && !out.shot) hit('groan', .45);
-    }
+    if (!told && s > tellAt(out)) reveal(out);
     if (s > play.ends(decideAt, out, !decided) + 450) finish();
   } else if (mode === 'replay') {
     const r = rep;
@@ -718,9 +729,9 @@ function lighten() {
 let follow = 0, shifted = 0, wide = 0, slide = 0;
 function eye(me, ball, dt = 0) {
   follow = ball ? Math.min(1, follow + dt / 1.1) : 0;
-  const near = decided?.outcome.goal?.seg === 1 && mode === 'after' ? .5 : .72, k = near * follow * follow * (3 - 2 * follow); let fx = X(me) + (ball ? (X(ball) - X(me)) * k : 0), fz = Z(me) + (ball ? (Z(ball) - Z(me)) * k : 0);
+  const near = (decided?.outcome.goal?.seg === 1 || decided?.target === 'goal') && mode === 'after' ? .5 : .72, k = near * follow * follow * (3 - 2 * follow); let fx = X(me) + (ball ? (X(ball) - X(me)) * k : 0), fz = Z(me) + (ball ? (Z(ball) - Z(me)) * k : 0);
   // אחרי מסירה המצלמה מתרחקת קצת, ואחרי מסירה אחורה הרבה יותר, כדי שיראו את קו ההגנה ולא רק את מי שקיבל
-  const out = mode === 'after' && ball && decided?.outcome, behind = out && !out.goal && !out.beat ? .25 + .75 * Math.max(0, Math.min(1, ((ball[1] - me[1]) * L - 4) / 9)) : 0;
+  const out = mode === 'after' && ball && decided?.outcome, behind = out && decided.target !== 'goal' && !out.beat && (!out.goal || !told) ? .25 + .75 * Math.max(0, Math.min(1, ((ball[1] - me[1]) * L - 4) / 9)) : 0;
   if (!ball) wide = slide = 0; else { const w = Math.min(1, dt * 2.2); wide += (behind - wide) * w; const by = behind > .5 ? play.home.filter(id => id !== 'me' && players[id]).map(id => players[id].px - X(ball)).sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 3) : [0]; slide += (Math.max(-5, Math.min(5, by.reduce((a, b) => a + b, 0) / by.length)) - slide) * w * .6; }
   fx += slide * wide;
   const tall = SH > SW, idle = mode === 'idle', R0 = idle ? tall ? RIG.menu : RIG.menuWide : tall ? RIG.tall : RIG.wide, z = wide * (tall ? 1.4 : .6), R = z ? { back: R0.back * (1 + z), up: R0.up * (1 + .85 * z), ahead: R0.ahead * (1 + .5 * z) } : R0;
@@ -809,7 +820,7 @@ async function next() {
 const NUM = { gk: 1, rb: 2, lb: 3, cb2: 5, cbL: 4, cbR: 5, me: 4, dm: 6, rw: 7, cm1: 8, st: 9, h_st: 9, cm2: 10, am: 10, cm: 8, cb: 5, lw: 11, gkA: 1 };
 const MINE = { CB: 4, FB: 2, DM: 6, CM: 8, AM: 10, WG: 7, ST: 9 };
 function setScenario(a) {
-  if (!a.mirrored) a = structuredClone(a); firstPass(a); if (game !== 'memory') { tightMarks(a); carryOn(a); }
+  if (!a.mirrored) a = structuredClone(a); firstPass(a); if (game !== 'memory') { tightMarks(a); closeUp(a); carryOn(a); }
   for (const o of a.options) { aimShot(o.outcome); o.outcome = realPace(o.outcome); } aimShot(a.timeoutOutcome); a.timeoutOutcome = realPace(a.timeoutOutcome);
   const old = { players, discs, rings }; let away = 2;
   if (sc) { aim(null); clearTags(); }
@@ -832,7 +843,7 @@ async function load() {
   const crowd = loadCrowd(), turf = loadTurf(); crowd.catch(() => {}); turf.catch(() => {});
   const [a, b] = await Promise.all([only.startsWith('p3-') ? null : file(only && !only.includes('-m') ? only : 'cb-01'), get('../../content/i18n/he.json'), loadPlayers(), Promise.race([document.fonts.load('400 42px "Secular One"').catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]),
     // המהלכים שנכתבו לתלת ממד (נבנה ב-tools/build-plays.mjs). אם הקובץ לא הגיע, משחקים בששת הראשונים
-    get('./plays.json?v=29').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
+    get('./plays.json?v=31').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
       p?.plays.forEach(x => { files[x.id] = Promise.resolve(x); if (!PASSES.includes(x.id)) PASSES.push(x.id); });
       return Promise.all([a || file(PASSES.includes(only) ? only : 'cb-01'), { ...b, ...p?.text.he }]);
     });

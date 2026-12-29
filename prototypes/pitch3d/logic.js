@@ -103,6 +103,29 @@ export function carryOn(sc) {
   return sc;
 }
 
+// מי שמקבל קדימה פנוי לרגע, לא לבד בשטח ריק (הערה של אייל, 29.12.2026): היריבים הקרובים אליו עומדים קרוב יותר,
+// כל עוד המסירה אליו עדיין עוברת והוא מספיק לקבל, ואף תשובה אחרת לא נפתחת בגלל זה
+export function closeUp(sc) {
+  if (!sc.id.startsWith('p3-') || sc.near) return sc; sc.near = [];
+  const best = sc.options.find(o => o.id === sc.correctOptionId), to = best.target; if (isMove(to) || to === 'gk') return sc;
+  const T = sc.freezeAtMs, by = Object.fromEntries(sc.entities.map(e => [e.id, e])), P = (id, t = T) => at(by[id].track, t), R = P(to); if ((P('me')[1] - R[1]) * L < 3) return sc;
+  const press = Object.keys(sc.timeoutOutcome.tracks), aims = sc.options.filter(o => o !== best && !isMove(o.target)).map(o => o.target), foes = sc.entities.filter(e => e.team === 'away' && e.id !== 'gkA').map(e => e.id), mates = sc.entities.filter(e => e.team === 'home' && e.id !== 'me').map(e => e.id), all = [...foes, ...mates, 'me'];
+  const ball = by.ball.track, go = ball[ball.length - 2][0], states = () => { const p = new Play(sc); return [0, .5, 1].flatMap(k => [...mates, 'gk', ...(sc.moves || [])].map(id => [id, moveState(p, id, T + k * p.pressMs).state === 'free'])); }, was = states();
+  const free = foes.filter(id => !press.includes(id) && !best.outcome.tracks[id] && !sc.marks?.[id] && !mates.some(m => m !== to && meters(P(id), P(m)) < 4)).sort((a, b) => meters(P(a), R) - meters(P(b), R)).filter(id => meters(P(id), R) < 30);
+  let n = 0;
+  for (const id of free) {
+    if (n === 2) break; const D = meters(P(id), R), keep = by[id].track; if (D < 7.5 + n * 2) { n++; continue; }
+    for (let g = Math.max(6.5 + n * 2, D - 9); g < D - .7; g += .75) {
+      const k = 1 - g / D, dx = (R[0] - P(id)[0]) * k, dy = (R[1] - P(id)[1]) * k; by[id].track = keep.map(q => [q[0], q[1] + dx, q[2] + dy]);
+      const deep = Math.min(...foes.map(f => P(f)[1]));
+      const ok = [0, .25, .5, .75, 1].every(u => all.every(o => o === id || meters(P(id, u * T), P(o, u * T)) > 3)) && [0, .2, .4, .6, .8, 1].every(u => { const t = go + (T - go) * u; return meters(P(id, t), at(ball, t)) > 2; })
+        && mates.every(m => P(m)[1] >= Math.min(deep, .5) - .004) && states().every(([w, f], i) => w === to ? f || !was[i][1] : !f || was[i][1]);
+      if (ok) { sc.near.push(id); (sc.marked ||= []).push(id); n++; break; } by[id].track = keep;
+    }
+  }
+  return sc;
+}
+
 export class Play {
   constructor(sc) {
     this.sc = sc;
@@ -150,8 +173,42 @@ export class Play {
     if (c && s > c.from) return c.at(s);
     // בלם שצמוד לחלוץ ממשיך איתו גם אחרי המסירה, חצי צעד מאחור ולצדו
     const man = !isTimeout && s > 0 && !outcome.goal && !outcome.beat && !outcome.tracks[id] && this.away.includes(id) && this.sc.marks?.[id];
-    if (man) { const a = this.live(id, d), b = this.live(man, d), q = this.base(man, d, Math.max(0, s - 140 * soft(s / 500)), outcome), k = soft(s / 1800), dx = (a[0] - b[0]) * W, dy = (a[1] - b[1]) * L, side = dx < 0 ? -1 : 1; return [q[0] + (dx + (side * 1.7 - dx) * k) / W, q[1] + (dy + (-.7 - dy) * k) / L]; }
+    if (man) { const a = this.live(id, d), b = this.live(man, d), q = this.base(man, d, Math.max(0, s - 140 * soft(s / 500)), outcome), k = soft(s / 2600), dx = (a[0] - b[0]) * W, dy = (a[1] - b[1]) * L, side = dx < 0 ? -1 : 1; return [q[0] + (dx + (side * 1.7 - dx) * k) / W, q[1] + (dy + (-.7 - dy) * k) / L]; }
+    if (!isTimeout && s > 0 && this.away.includes(id)) { const b = this.block(d, outcome)?.[id]; if (b) return b(s); }
     return this.base(id, d, s, outcome, isTimeout);
+  }
+  // אחרי מסירה טובה שלא נגמרת בשער: ההגנה שלהם מחזיקה קו ולא בורחת אחורה (הערה של אייל, 29.12.2026). הקרוב יוצא למי שמקבל עוד כשהכדור בדרך,
+  // שני סוגר מהצד, הקו מצטמצם לצד הכדור ויורד רק כשהכדור מגיע אליו, והקשרים חוזרים אל מאחורי הכדור. אף אחד לא מגיע לכדור
+  block(d, out) {
+    if (this.marking || out.kind !== 'good' || out.goal || out.shot || out.beat || !out.tracks.ball || !this.sc.id.startsWith('p3-')) return null;
+    if (this.wall?.d === d && this.wall.out === out) return this.wall.by;
+    const by = {}, W0 = this.wall = { d, out, by: null, line: null }, H = .04, m = p => [p[0] * W, p[1] * L], tr = this.ballTrack(d, out), h = this.keep(d, out), N = Math.ceil((this.ends(d, out) + 2200) / 1000 / H);
+    const B = [], F = []; for (let j = 0; j <= N; j++) B.push(m(this.move('ball', d, j * H * 1000, out)));
+    for (let j = 0; j <= N; j++) { const t = j * H * 1000 - 220; let i = 1; while (i < tr.length && tr[i][0] <= t) i++; const last = h.id && t >= h.rest; F.push(t < 0 ? B[0] : last || i >= tr.length ? B[Math.min(N, j + 7)] : m(tr[i].slice(1))); }   // לאן הכדור הולך, ברבע שנייה איחור
+    const ids = this.away.filter(i => i !== 'gkA' && !out.tracks[i] && !this.sc.marks?.[i]), done = this.home.concat(this.away.filter(i => out.tracks[i] || this.sc.marks?.[i])).map(id => { const P = []; for (let j = 0; j <= N; j++) P.push(j % 3 ? P[j - 1] : m(this.after(id, d, (j + 1) * H * 1000, out))); return { id, P }; });
+    const S = Object.fromEntries(ids.map(id => { const a = m(this.base(id, d, 0, out)), b = m(this.live(id, d - 100)); return [id, { a, x: a[0], y: a[1], vx: (a[0] - b[0]) * 10 * .8, vy: (a[1] - b[1]) * 10 * .8, P: [a] }]; }));
+    const back = id => /^[cf]/.test(id), cost = (id, f) => Math.hypot(S[id].x - f[0], S[id].y - f[1]) + (S[id].y > f[1] + 1 ? 2.5 : 0) + (/^s/.test(id) ? 6 : 0); let one = null, two = null, step = 0;
+    for (let j = 1; j <= N; j++) {
+      const f = F[j], paths = [0, 7, 14, 21, 28].map(k => [B[Math.min(N, j + k)], B[Math.min(N, j + k + 3)]]), calmBall = f[1] > m(this.live('me', d))[1] + 6;
+      if (!step--) { step = 6; const o = [...ids].sort((p, q) => cost(p, f) - (p === one ? 2.5 : 0) - cost(q, f) + (q === one ? 2.5 : 0)); one = o[0]; two = o.slice(1).sort((p, q) => cost(p, f) - (p === two ? 2.5 : 0) - cost(q, f) + (q === two ? 2.5 : 0)).find(i => !(back(i) && back(one))) || null; }
+      for (const id of ids) {
+        const q = S[id]; let tx, ty, top, stop = 1;
+        const g = [W / 2 - f[0], -f[1]], gn = Math.hypot(...g) || 1;
+        if (id === one && cost(id, f) < (calmBall ? 16 : 30)) { tx = f[0] + g[0] / gn * 2.5; ty = f[1] + g[1] / gn * 2.5; top = 5.8; stop = .5; }
+        else if (id === two && !calmBall) { const side = Math.sign(q.x - f[0]) || 1; tx = f[0] + side * 4; ty = f[1] + (q.y > f[1] ? 2 : -3); top = 5.2; }
+        else if (back(id)) { tx = q.a[0] + Math.max(-6, Math.min(6, (f[0] - q.a[0]) * .24)); ty = Math.min(q.a[1], Math.max(8, f[1] - 7)); top = 5; }
+        else if (/^s/.test(id)) { tx = q.a[0] + (f[0] - q.a[0]) * .2; ty = q.a[1] + Math.max(-12, Math.min(3, (f[1] - q.a[1]) * .4)); top = 3; }
+        else { tx = q.a[0] + (f[0] - q.a[0]) * .3; ty = q.a[1] > f[1] ? Math.max(f[1] + 1, q.a[1] - 22) : Math.min(q.a[1], Math.max(12, f[1] - 4)); top = 4.7; }
+        const dx = tx - q.x, dy = ty - q.y, n = Math.hypot(dx, dy) || 1, v = top * Math.min(1, Math.max(0, n - stop * .3) / 2.4); let wx = dx / n * v, wy = dy / n * v;
+        for (const o of [...done.map(o => o.P[j]), ...ids.filter(i => i !== id).map(i => [S[i].x, S[i].y])]) { const ax = q.x - o[0], ay = q.y - o[1], r = Math.hypot(ax, ay) || .1; if (r < 2) { wx += ax / r * (2 - r) * 4; wy += ay / r * (2 - r) * 4; } }
+        paths.forEach(([o, e], k) => { const ax = q.x - o[0], ay = q.y - o[1], r = Math.hypot(ax, ay) || .1, R = 2.3 - k * .12; if (r >= R) return; const ux = e[0] - o[0], uy = e[1] - o[1], un = Math.hypot(ux, uy), z = un > .5 ? Math.sign(ax * -uy + ay * ux) || 1 : 0, F = (R - r) * (k ? 5 : 8); wx += (z ? -uy / un * z : ax / r) * F; wy += (z ? ux / un * z : ay / r) * F; });   // זז מהדרך של הכדור ולא נוגע בו
+        const wn = Math.hypot(wx, wy), cap = wn > 6.4 ? 6.4 / wn : 1, ex = (wx * cap - q.vx) / .2, ey = (wy * cap - q.vy) / .2, e = Math.hypot(ex, ey), lim = e > 8 ? 8 / e : 1;
+        q.vx += ex * lim * H; q.vy += ey * lim * H;
+      }
+      for (const id of ids) { const q = S[id]; q.x = Math.max(1, Math.min(W - 1, q.x + q.vx * H)); q.y = Math.max(3, q.y + q.vy * H); const b = B[j], ax = q.x - b[0], ay = q.y - b[1], r = Math.hypot(ax, ay) || .1; if (r < 1.6) { const e = Math.min(.2, 1.6 - r); q.x += ax / r * e; q.y += ay / r * e; } q.P.push([q.x, q.y]); }
+    }
+    for (const id of ids) { const P = S[id].P; by[id] = s => { const k = Math.max(0, Math.min(N - .001, s / 1000 / H)), a = Math.floor(k), f = k - a; return [(P[a][0] + (P[a + 1][0] - P[a][0]) * f) / W, (P[a][1] + (P[a + 1][1] - P[a][1]) * f) / L]; }; }
+    W0.line = s => Math.min(...ids.filter(back).map(i => by[i](s)[1]), 1); W0.by = by; return by;
   }
   base(id, d, s, outcome, isTimeout) {
     let p = this.move(id, d, s, outcome, isTimeout);
@@ -235,9 +292,10 @@ export class Play {
       for (let j = 1; j < 260; j++) { const b = at(tr, j * H * 1000 - 200), want = [Math.max(-4, Math.min(4, (b[0] - b0[0]) * W * .3)), Math.max(-24, Math.min(0, (b[1] - b0[1]) * L * .75))]; let g = want.map((x, i) => (x - q[i]) * 1.3); const n = Math.hypot(...g), c = n > 4 ? 4 / n : 1; v = v.map((x, i) => x + (g[i] * c - x) * H / .45); q = q.map((x, i) => x + v[i] * H); P.push(q); }
       this.wave = { d, out, P, H };
     }
-    const { P, H } = this.wave, mine = this.home.includes(id), k = Math.min(258.999, s / 1000 / H), a = Math.floor(k), o = [0, 1].map(i => (P[a][i] + (P[a + 1][i] - P[a][i]) * (k - a)));
+    const { P, H } = this.wave, mine = this.home.includes(id), hold = !out.goal && this.sc.id.startsWith('p3-'); if (hold && !mine) return null; const k = Math.min(258.999, s / 1000 / H), a = Math.floor(k), o = [0, 1].map(i => (P[a][i] + (P[a + 1][i] - P[a][i]) * (k - a)));
     const part = mine ? .62 + (id.charCodeAt(0) + id.length * 3) % 5 * .06 : 1, y = this.live(id, d)[1] * L, low = mine ? 16 : 10, dy = o[1] * part;
-    return [o[0] * part / W, (dy < 0 ? Math.max(dy, Math.min(0, low - y)) : dy) / L];
+    const line = hold && this.wall?.d === d && this.wall.out === out && this.wall.line ? this.wall.line(s) * L + .4 : 0, floor = Math.max(low, line);
+    return [o[0] * part / W, (dy < 0 ? -soften(-dy, Math.max(0, y - floor)) : dy) / L];
   }
   move(id, d, s, outcome, isTimeout) {
     if (id === 'gkA' && !outcome.tracks.gkA) { const e = Math.min(s, outcome.goal ? outcome.goal.from : Infinity); return calm(x => e + x < 0 ? this.live('ball', d + e + x) : this.move('ball', d, e + x, outcome, isTimeout)); }
@@ -423,8 +481,11 @@ export class Play {
       const marks = this.away.filter(o => runs[o] && !taken.has(o) && meters(this.pure(o, T), this.pure(id, T)) < 7.5);
       const keep = marks.map(o => ({ ...runs[o] })), dists = id === right ? [3, 2, 1.2] : far ? [6, 4.5, 3, 1.8] : [2.6, 1.8, 1];
       const turns = far ? (wing ? [0, .35, .8, -.3, 1.3] : [.3, -.3, .8, -.8, 1.4, -1.4]) : [1.9, -1.9, 2.8, 1.2, -1.2, 0]; let good = false;
+      // מי שכבר רץ או יורד לקבל לא הופך כיוון (הערה של אייל: "החלוץ ירד לקבל ואז עלה")
+      const k0 = this.pure(id, T - 500), k1 = this.pure(id, T), gx = (k1[0] - k0[0]) * W * 2, gy = (k1[1] - k0[1]) * L * 2, gn = Math.hypot(gx, gy), back = (dx, dy) => gn > 1.2 && dx * gx + dy * gy < gn * .2;
+      if (gn > 1.2 && gy / gn > .4) { turns.unshift(2.8, -2.8, 2.1, -2.1); dists.splice(0, 9, 1, .6); }
       search: for (const D of dists) for (const a of turns) {
-        const dx = Math.sin(a) * inside, dy = -Math.cos(a), v = (far ? 3 + D * .32 : 2) / 1000, S = far ? 1250 + (R.n * 230) % 600 : 700;
+        const dx = Math.sin(a) * inside, dy = -Math.cos(a); if (back(dx, dy)) continue; const v = (far ? 3 + D * .32 : 2) / 1000, S = far ? 1250 + (R.n * 230) % 600 : 700;
         Object.assign(R, { D, dx, dy, v, S, back: far ? 1.5 : .4, pre: !own && id !== giver });
         marks.forEach(o => Object.assign(runs[o], { D: D * .92, dx, dy, v: v * .92, S, back: R.back, pre: R.pre, lag: 0, of: id, id: o }));
         if (ok([id, ...marks])) { good = true; break search; }
@@ -434,6 +495,7 @@ export class Play {
     return this;
   }
 }
+const soften = (v, most) => most <= 0 ? 0 : most * (1 - Math.exp(-v / most));   // מאט בהדרגה לקראת הגבול
 const soft = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
 
 export const angleDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
