@@ -78,8 +78,7 @@ html[data-lg="4"]{--board:#17286B; --board-2:#1E3382; --board-dark:#111F56}
 html,body{margin:0;min-height:100%;background:var(--board);color:var(--chalk);
   font-family:"Assistant",system-ui,sans-serif;font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
 .app{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
-/* המרווח גדול מהתפריט, כי בספארי החדש שורת הכתובת צפה מעליו */
-body.has-tabs .app{padding-bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+body.has-tabs .app{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.display{font-family:"Secular One",sans-serif;font-weight:400;margin:0}
 h1{font-size:40px;line-height:1.08}
 h2{font-size:28px;line-height:1.15}
@@ -116,7 +115,7 @@ button:focus-visible,input:focus-visible,label:focus-within,a:focus-visible{outl
 .lv-row button{flex:1;min-width:0;min-height:44px;padding:0 2px;border:var(--dash);border-radius:4px;background:transparent;font-size:14px;font-weight:700;color:var(--chalk)}
 .lv-row button[aria-pressed="true"]{background:var(--marker);color:var(--on-marker);border:0}
 .lv-row button:disabled{opacity:.45}
-body.lv.has-tabs .app{padding-bottom:calc(300px + env(safe-area-inset-bottom,0px))}
+body.lv.has-tabs .app{padding-bottom:calc(252px + env(safe-area-inset-bottom,0px))}
 
 /* מסך פתיחה (סמל) */
 #s-splash{min-height:calc(100vh - 40px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
@@ -210,12 +209,14 @@ h1.tight+.muted{display:none}
 .daily{margin-top:18px;border:var(--dash);border-radius:4px;background:var(--board-2);padding:18px}
 .daily .k{font-size:14px;font-weight:700;color:var(--chalk-muted)}
 .daily .big{font-family:"Secular One",sans-serif;font-size:36px;line-height:1.1;margin:2px 0 4px}
+.daily.done .big{font-size:28px}
+.daily.done svg.pic,.daily:not(.done) svg.tick{display:none}
+.fx-done{position:relative;margin:0 0 18px;font-family:"Secular One",sans-serif;font-size:28px;line-height:1.15;color:var(--chalk)}
 .daily-in{display:flex;gap:14px;align-items:flex-start}
 .daily-in > div{flex:1}
 .week{display:flex;gap:6px;margin-top:10px}
 .week i{flex:1;height:10px;border-radius:2px;background:rgba(242,239,230,.18)}
 .week i.on{background:var(--marker)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .two .secondary{margin:0;min-height:64px;background:var(--board-2);font-size:15px}
 .coach{margin-top:18px}
 .coach .k{font-size:13px;font-weight:700;color:var(--chalk-muted);margin-bottom:4px}
@@ -457,7 +458,7 @@ canvas{display:block;width:100%}
 #s-play.live #pTitle.ask{background:rgba(23,58,44,.92);border-radius:4px;padding:6px 10px;margin-inline-end:8px}
 #s-play.live .stage{margin-top:-16px}
 #s-play.live .caption,#s-play.live .hint{top:62px}
-.app:has(#s-play.live),.app:has(#s-q:not([hidden])){padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+.app:has(#s-play.live:not([hidden])),.app:has(#s-q:not([hidden])){padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}
 /* מחשב, או טלפון לרוחב: המגרש ממלא את הגובה ואת כל הרוחב, והתשובות בטור מימין */
 body.wide{--side:clamp(230px,27vw,380px)}
 body.wide #s-play,body.wide #s-q:has(#qCard:not([hidden])){position:fixed;z-index:12;top:0;bottom:0;right:0;width:var(--side);overflow:auto;background:var(--board);
@@ -602,13 +603,6 @@ a.secondary{color:inherit;text-decoration:none}
     </svg>
     <h1 id="ciTitle"></h1>
     <p class="muted" id="ciText" style="font-size:18px"></p>
-    <div class="secs" id="secsCalib">
-      <div class="k" data-t="sec.k"></div>
-      <div class="val"><span class="n"></span> <small data-t="sec.unit"></small></div>
-      <div class="lvl"></div>
-      <input type="range" min="3" max="20" step="0.5" dir="ltr">
-      <div class="ends" dir="ltr"><span data-t="sec.hard"></span><span data-t="sec.easy"></span></div>
-    </div>
     <button class="primary" id="ciBtn"></button>
   </section>
 
@@ -644,14 +638,15 @@ a.secondary{color:inherit;text-decoration:none}
       <div class="k" id="styleK"></div><h3 id="styleQ"></h3>
       <button class="secondary" id="styleGo"></button>
     </div>
-    <div class="daily">
+    <div class="daily" id="daily">
       <div class="daily-in">
         <div>
           <div class="k" id="dailyK"></div>
           <div class="big" id="dailyBig"></div>
           <div class="muted" id="dailyMeta"></div>
         </div>
-        <svg width="96" height="120" viewBox="0 0 96 120" aria-hidden="true" style="flex-shrink:0">
+        <svg class="tick" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true" style="flex-shrink:0"><circle cx="36" cy="36" r="33" stroke="#F2EFE6" stroke-width="3"/><path d="M21 37l11 11 20-23" stroke="#FFD23F" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="pic" width="96" height="120" viewBox="0 0 96 120" aria-hidden="true" style="flex-shrink:0">
           <rect x="1" y="1" width="94" height="118" rx="4" style="fill:var(--board)" stroke="rgba(242,239,230,.5)" stroke-width="1.5" stroke-dasharray="4 4"/>
           <g fill="none" stroke="rgba(242,239,230,.6)" stroke-width="1.2"><line x1="6" y1="60" x2="90" y2="60"/><circle cx="48" cy="60" r="11"/><rect x="26" y="96" width="44" height="23"/></g>
           <path d="M40 86 L72 68" stroke="#FFD23F" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
@@ -677,16 +672,6 @@ a.secondary{color:inherit;text-decoration:none}
       <button class="mode" id="mScan"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span><b id="mScanT"></b><span class="sub" id="mScanS"></span></span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
       <button class="mode" id="m3d"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20L8 9h8l6 11z"/><path d="M5 14.5h14"/><circle cx="12" cy="4.5" r="1.8" fill="#FFD23F"/></svg></span><span><b id="m3dT"></b><span class="sub" id="m3dS"></span></span><svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
     </div>
-    <div class="two">
-      <button class="secondary" id="matchTodayBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>
-        <span id="matchTodayL"></span>
-      </button>
-      <button class="secondary" id="playedBtn">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFD23F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>
-        <span id="playedL"></span>
-      </button>
-    </div>
     <div class="card section-gap" id="useCard" hidden>
       <b id="ucT"></b>
       <p class="muted" id="ucX" style="margin:6px 0 12px"></p>
@@ -706,15 +691,7 @@ a.secondary{color:inherit;text-decoration:none}
     <div class="kv" id="prKv"></div>
     <button class="secondary" id="prEdit"></button>
     <h3 class="section-gap" id="prSetH"></h3>
-    <label class="toggle"><input type="checkbox" id="setFog"> <span id="setFogL"></span></label>
     <label class="toggle"><input type="checkbox" id="setSound"> <span id="setSoundL"></span></label>
-    <div class="secs" id="secsProfile">
-      <div class="k" data-t="sec.k"></div>
-      <div class="val"><span class="n"></span> <small data-t="sec.unit"></small></div>
-      <div class="lvl"></div>
-      <input type="range" min="3" max="20" step="0.5" dir="ltr">
-      <div class="ends" dir="ltr"><span data-t="sec.hard"></span><span data-t="sec.easy"></span></div>
-    </div>
     <button class="secondary" id="prUse"></button>
   </section>
 
@@ -860,6 +837,7 @@ a.secondary{color:inherit;text-decoration:none}
   <!-- ============ סיכום אימון ============ -->
   <section id="s-summary" hidden>
     <h1 id="suTitle"></h1>
+    <p class="muted" id="suStreak" style="margin:6px 0 14px;font-size:18px;font-weight:700"></p>
     <div class="big-stat" id="suBig"></div>
     <p class="muted" id="suBigL"></p>
     <div class="cmp" id="suCmp"></div>
@@ -958,6 +936,7 @@ a.secondary{color:inherit;text-decoration:none}
 
 <!-- רצף: השתלטות על המסך -->
 <div class="fx" id="fx" hidden role="dialog" aria-modal="true" aria-labelledby="fxText">
+  <p class="fx-done" id="fxDone"></p>
   <svg class="fx-flame" viewBox="0 0 24 24" fill="#FFD23F" aria-hidden="true"><path d="M12 2c.8 3.6 5.5 5.3 5.5 11a5.5 5.5 0 0 1-11 0c0-2.6 1.4-4 2.3-5.4.4 1.6 1.2 2.4 2.2 2.9C11 8 10.7 5 12 2z"/></svg>
   <div class="odo" aria-hidden="true"><span class="old" id="fxOld"></span><span class="new" id="fxNew"></span></div>
   <p class="fx-text" id="fxText"></p>
@@ -1022,7 +1001,7 @@ function boot(){
     settings = store.get("settings", {fog:false, sound:true, secs:5});
     // לבקש מהדפדפן לא למחוק את מה שנשמר
     try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch(e){}
-    if (store.get("secs0", null) == null) store.set("secs0", mySecs());   // תוצאות ישנות נשמרו בלי זמן ההחלטה
+    if (store.get("secs0", null) == null) store.set("secs0", +settings.secs >= 3 && +settings.secs <= 20 ? +settings.secs : 5);   // תוצאות ישנות נשמרו בלי זמן ההחלטה
     staticTexts(); viewBoot(); loadUse();
     var shared = /^(CB|DM|CM|AM|FB|WG|ST)-([AB])$/.exec(new URLSearchParams(location.search).get("test") || "");
     if (new URLSearchParams(location.search).get("match")){ openMatch(); return; }
@@ -1299,6 +1278,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function()
 function setPos(p){
   if (obDraft.pos !== p){ delete obDraft.style; delete obDraft.hard; }
   obDraft.pos = p;
+  if (profile){ profile = JSON.parse(JSON.stringify(obDraft)); store.set("profile", profile); }   // עמדה חדשה נשמרת מיד, גם אם יוצאים לפני סוף השאלות
 }
 
 // תשובות פתיחה שעוד לא הושלמו נשמרות אחרי כל שאלה, כדי שיציאה באמצע לא תתחיל מהתחלה
@@ -1411,7 +1391,6 @@ function renderCalibIntro(){
   var k = topicKey();
   el("ciText").textContent = t(k ? "ci.textTopic" : "ci.textAll", {pos:t("pos." + profile.pos), topic:k ? t("tp.you." + k) : ""});
   el("ciBtn").textContent = t("ci.btn");
-  el("secsCalib")._sync();
 }
 el("ciBtn").addEventListener("click", function(){ startSession("calib", pickCalibration()); });
 
@@ -1465,7 +1444,10 @@ function renderHome(){
   el("badgeNum").textContent = st;
   el("badge").setAttribute("aria-label", t("ui.streakAria", {n:st}));
   el("dailyK").textContent = t("home.for", {name:profile.name});
-  el("dailyBig").textContent = t("ui.dailyTitle");
+  var shut = done && !dailyLeft();                                  // האימון של היום הושלם, ואין סיבוב נוסף שנעצר באמצע
+  el("daily").classList.toggle("done", shut);
+  el("dailyBig").textContent = t(shut ? "su.title" : "ui.dailyTitle");
+  el("dailyBtn").className = shut ? "secondary" : "primary";
   homePlan = planDaily();
   var half = dailyLeft(), togo = half ? half.ids.length - half.res.length : 0;
   el("dailyMeta").textContent = half ? t(togo > 1 ? "home.half" : togo ? "home.half1" : "home.half0", {n:togo}) : done ? t("ui.dailyDone")
@@ -1486,8 +1468,6 @@ function renderHome(){
   var bar = el("wkBar"); bar.innerHTML = "";
   for (var j = 0; j < goal; j++) bar.appendChild(h("i", j < count ? "on" : ""));
 
-  el("matchTodayL").textContent = t("home.matchToday");
-  el("playedL").textContent = t("home.played");
   el("coachK").textContent = t("coach.k");
   el("coachText").textContent = coachLine();
   el("styleCard").hidden = !!styleOf(profile) || !STYLES[profile.pos];
@@ -1595,8 +1575,6 @@ el("dailyBtn").addEventListener("click", function(){
   queue = session.ids.slice(session.results.length); sessionTotal = session.total; ahead(queue);
   next();
 });
-el("matchTodayBtn").addEventListener("click", function(){ startSession("warmup", pickWarmup()); });
-el("playedBtn").addEventListener("click", function(){ maStep = 0; maAns = {}; nav("match"); });
 
 // ---------- התאמה אישית: נושא, רמה, ולמה כל מצב נבחר ----------
 // הנושאים של כל מצב (topics) נבדקו אחד אחד ונמצאים ב־index.json
@@ -1738,7 +1716,7 @@ function pickDaily(){ return planDaily().ids; }
 // אימון שנעצר באמצע ממשיך מהמצב הבא, באותו יום ובאותה עמדה
 function dailyLeft(){
   var d = store.get("daily", null);
-  return d && d.day === today() && d.pos === profile.pos && d.res.length && d.ids.every(function(id){ return index.some(function(s){ return s.id === id; }); }) ? d : null;
+  return d && d.day === today() && d.pos === profile.pos && d.res.length && d.ids.every(function(id){ return principles[id] || index.some(function(s){ return s.id === id; }); }) ? d : null;   // גם מצב שיצא מהרשימה: מי שבאמצע מסיים
 }
 function dailySave(){ if (session && session.kind === "daily") store.set("daily", {day:session.day, pos:profile.pos, ids:session.ids, plan:session.plan, res:session.results}); }
 var homePlan = null;   // האימון שמחכה בבית: נבחר פעם אחת, כדי שמה שכתוב עליו יהיה נכון
@@ -2228,13 +2206,10 @@ function renderProfile(){
   });
   el("prEdit").textContent = t("pr.edit");
   el("prSetH").textContent = t("pr.settings");
-  el("setFogL").textContent = t("ui.fog"); el("setFog").checked = !!settings.fog;
   el("setSoundL").textContent = t("pr.sound"); el("setSound").checked = settings.sound !== false;
-  el("secsProfile")._sync();
   el("prUse").textContent = t("us.profile");
 }
 el("prEdit").addEventListener("click", startOnboarding);
-el("setFog").addEventListener("change", function(){ settings.fog = el("setFog").checked; store.set("settings", settings); });
 el("setSound").addEventListener("change", function(){ settings.sound = el("setSound").checked; store.set("settings", settings); });
 el("prDemo").addEventListener("click", function(){ if (!profile) return; var n = streakNow(); celebrate(n, n + 1, function(){ nav("dev"); }); });
 el("prReset").addEventListener("click", function(){
@@ -2520,16 +2495,8 @@ el("rvSkip").addEventListener("click", function(){ rvOpen(rv.pos, rv.ids, rv.i +
 el("devClose").addEventListener("click", function(){ nav(profile ? "home" : "splash"); });
 el("devPlayAll").addEventListener("click", function(){ startSession("single", index.map(function(s){ return s.id; })); });
 
-// ================= זמן החלטה (3–20 שניות) =================
-function mySecs(){ var v = +settings.secs; return v >= 3 && v <= 20 ? v : 5; }
-function secsLevel(v){ return v <= 4 ? t("sec.lvl.pro") : v <= 6 ? t("sec.lvl.normal") : v <= 11 ? t("sec.lvl.learn") : t("sec.lvl.easy"); }
-function bindSecs(id){
-  var box = el(id), inp = box.querySelector("input"), n = box.querySelector(".n"), lvl = box.querySelector(".lvl");
-  function show(v){ n.textContent = v; lvl.textContent = secsLevel(v); inp.setAttribute("aria-valuetext", t("sec.aria", {n:v})); }
-  inp.addEventListener("input", function(){ var v = +inp.value; show(v); settings.secs = v; store.set("settings", settings); });
-  box._sync = function(){ inp.setAttribute("aria-label", t("sec.k")); inp.value = mySecs(); show(mySecs()); };
-}
-bindSecs("secsCalib"); bindSecs("secsProfile");
+// ================= זמן החלטה: לפי הליגה של השחקן =================
+function mySecs(){ return TEAM_SECS[clubLevel()] || TEAM_SECS[0]; }
 
 // ================= מצבים =================
 function records(){ return store.get("records", {}); }
@@ -2542,13 +2509,13 @@ var WEEK_SETS = {
     "cb-32 cb-26 cb-11 cb-m4 cb-16 cb-36",
     "cb-03 cb-01 cb-06 cb-m3 cb-33 cb-08",
     "cb-27 cb-17 cb-35 cb-m6 cb-30 cb-09",
-    "cb-34 cb-28 cb-14 cb-m1 cb-04 cb-21",
+    "cb-34 cb-28 cb-45 cb-m1 cb-04 cb-21",
     "cb-13 cb-12 cb-31 cb-m5 cb-23 cb-10",
     "cb-05 cb-22 cb-07 cb-15 cb-19 cb-24"
   ],
   DM:[
     "dm-03 dm-26 dm-23 dm-m4 dm-35 dm-21",
-    "dm-16 dm-05 dm-06 dm-m3 dm-30 dm-19",
+    "dm-16 dm-05 dm-06 dm-m3 dm-39 dm-19",
     "dm-36 dm-28 dm-29 dm-m5 dm-10 dm-31",
     "dm-32 dm-04 dm-33 dm-m6 dm-07 dm-08",
     "dm-14 dm-09 dm-11 dm-m2 dm-02 dm-17",
@@ -2561,7 +2528,7 @@ var WEEK_SETS = {
     "cm-12 cm-29 cm-03 cm-m2 cm-34 cm-32",
     "cm-25 cm-24 cm-10 cm-m3 cm-15 cm-05",
     "cm-09 cm-20 cm-08 cm-m5 cm-14 cm-28",
-    "cm-04 cm-23 cm-16 cm-m4 cm-33 cm-19",
+    "cm-04 cm-23 cm-16 cm-m4 cm-12 cm-19",
     "cm-13 cm-11 cm-27 cm-26 cm-17 cm-35"
   ],
   AM:[
@@ -2571,7 +2538,7 @@ var WEEK_SETS = {
     "am-26 am-20 am-11 am-m6 am-12 am-33",
     "am-10 am-19 am-07 am-m5 am-05 am-22",
     "am-31 am-35 am-30 am-m3 am-04 am-29",
-    "am-36 am-28 am-24 am-16 am-23 am-32"
+    "am-02 am-28 am-24 am-16 am-23 am-32"
   ],
   FB:[
     "fb-27 fb-09 fb-06 fb-m6 fb-29 fb-10",
@@ -2607,8 +2574,9 @@ function matchWeek(){ var d = new Date(); return Math.floor((Date.UTC(d.getFullY
 function matchNo(n){ return Math.max(1, n - MATCH_FIRST + 1); }
 function matchIds(n, pos){ var s = WEEK_SETS[pos] || WEEK_SETS.CB, l = s.length; return s[(((n - MATCH_FIRST) % l) + l) % l].split(" "); }
 function matches(){ return store.get("matches", []); }
-function matchOf(n){ return matches().filter(function(m){ return m.n === n && (m.ids || m.score != null); })[0] || null; }
-function saveMatch(m){ store.set("matches", matches().filter(function(x){ return x.n !== m.n; }).concat([m]).slice(-20)); }
+// משחק שנשמר בעמדה אחרת, או לפני שלכל עמדה היה משחק משלה, לא נחשב: פותחים את המשחק של העמדה שנבחרה עכשיו
+function matchOf(n){ var p = profile && profile.pos; return matches().filter(function(m){ return m.n === n && m.ids && (!p || m.pos === p); })[0] || null; }
+function saveMatch(m){ store.set("matches", matches().filter(function(x){ return x.n !== m.n || x.pos !== m.pos; }).concat([m]).slice(-20)); }
 function matchClose(m){                      // כל המצבים שוחקו: מחשבים ציון פעם אחת
   if (m.score != null || m.res.length < m.ids.length) return m;
   m.score = Math.round(m.res.reduce(function(s, x){ return s + testPoints(x); }, 0) * 10 / m.res.length);
@@ -3208,7 +3176,7 @@ el("mWeek").addEventListener("click", openMatch);
 el("m3d").addEventListener("click", function(){
   if (!VIEW) try { history.replaceState(history.state, "", location.pathname + "?home=1"); } catch(e){}   // חזרה מהתלת ממד מגיעה לבית
   if (VIEW) try { sessionStorage.setItem("leagueViewUse", localStorage.getItem("pressure.use") || ""); } catch(e){}   // התלת ממד סופר סיבובים במקום האמיתי
-  location.href = VIEW ? "../pitch3d/?s=&lg=" + clubLevel() : "../pitch3d/?app=1";   // עם app הדף מוחק את הכתובת לפני שהליגה נקראת
+  location.href = VIEW ? "3d/?s=&lg=" + clubLevel() : "3d/?app=1";   // עם app הדף מוחק את הכתובת לפני שהליגה נקראת
 });
 
 // ================= בדיקה לאייל + שליחה =================
@@ -3379,7 +3347,7 @@ var TESTS = {
   CM:{A:["cm-09","cm-04","cm-03","cm-m1","cm-06","cm-07","cm-05","cm-10","cm-08","cm-11"],
       B:["cm-15","cm-21","cm-18","cm-m2","cm-24","cm-13","cm-27","cm-m3","cm-30","cm-34"]},
   AM:{A:["am-10","am-26","am-19","am-m1","am-14","am-17","am-13","am-m2","am-23","am-05"],
-      B:["am-36","am-20","am-30","am-m3","am-31","am-33","am-24","am-m4","am-09","am-06"]},
+      B:["am-34","am-20","am-30","am-m3","am-31","am-33","am-24","am-m4","am-09","am-06"]},
   FB:{A:["fb-09","fb-07","fb-15","fb-m1","fb-03","fb-13","fb-11","fb-m2","fb-18","fb-08"],
       B:["fb-14","fb-17","fb-12","fb-m3","fb-04","fb-06","fb-19","fb-m4","fb-05","fb-10"]},
   WG:{A:["wg-12","wg-19","wg-25","wg-m3","wg-04","wg-16","wg-10","wg-m2","wg-27","wg-33"],
@@ -3522,15 +3490,15 @@ var LEAGUE_SETS = {
   CB:[
     "cb-27 cb-26 cb-13 cb-m1 cb-21 cb-12 cb-06 cb-m6 cb-09 cb-10",
     "cb-20 cb-03 cb-24 cb-m5 cb-07 cb-15 cb-35 cb-m3 cb-36 cb-18",
-    "cb-17 cb-32 cb-14 cb-m4 cb-30 cb-11 cb-05 cb-m2 cb-23 cb-19",
+    "cb-17 cb-32 cb-45 cb-m4 cb-30 cb-11 cb-05 cb-m2 cb-23 cb-19",
     "cb-34 cb-31 cb-04 cb-m5 cb-25 cb-33 cb-22 cb-m1 cb-29 cb-08",
     "cb-27 cb-13 cb-26 cb-m3 cb-06 cb-21 cb-12 cb-m6 cb-09 cb-10",
     "cb-03 cb-20 cb-07 cb-m2 cb-24 cb-15 cb-35 cb-m4 cb-36 cb-18",
-    "cb-32 cb-17 cb-14 cb-m1 cb-23 cb-19 cb-11 cb-m6 cb-30 cb-16",
+    "cb-32 cb-17 cb-43 cb-m1 cb-23 cb-19 cb-11 cb-m6 cb-30 cb-16",
     "cb-34 cb-33 cb-22 cb-m3 cb-29 cb-04 cb-31 cb-m2 cb-25 cb-08",
     "cb-26 cb-27 cb-13 cb-m5 cb-05 cb-06 cb-12 cb-m4 cb-10 cb-09",
     "cb-20 cb-03 cb-07 cb-m1 cb-15 cb-35 cb-24 cb-m6 cb-18 cb-36",
-    "cb-32 cb-17 cb-14 cb-m3 cb-23 cb-16 cb-11 cb-m4 cb-30 cb-19",
+    "cb-32 cb-17 cb-42 cb-m3 cb-23 cb-16 cb-11 cb-m4 cb-30 cb-19",
     "cb-34 cb-29 cb-22 cb-m5 cb-31 cb-33 cb-25 cb-m2 cb-04 cb-08"
   ],
   DM:[
@@ -3551,10 +3519,10 @@ var LEAGUE_SETS = {
     "cm-24 cm-29 cm-09 cm-m1 cm-17 cm-22 cm-35 cm-m2 cm-34 cm-05",
     "cm-36 cm-25 cm-30 cm-m3 cm-20 cm-27 cm-32 cm-m4 cm-08 cm-06",
     "cm-18 cm-31 cm-23 cm-m5 cm-11 cm-15 cm-28 cm-m6 cm-10 cm-26",
-    "cm-13 cm-33 cm-04 cm-m2 cm-14 cm-03 cm-07 cm-m1 cm-21 cm-19",
+    "cm-13 cm-24 cm-04 cm-m2 cm-14 cm-03 cm-07 cm-m1 cm-21 cm-19",
     "cm-16 cm-12 cm-29 cm-m4 cm-36 cm-17 cm-05 cm-m3 cm-34 cm-22",
     "cm-31 cm-10 cm-08 cm-m6 cm-28 cm-20 cm-15 cm-m5 cm-06 cm-27",
-    "cm-09 cm-04 cm-25 cm-m1 cm-33 cm-03 cm-11 cm-m2 cm-21 cm-19",
+    "cm-09 cm-04 cm-25 cm-m1 cm-16 cm-03 cm-11 cm-m2 cm-21 cm-19",
     "cm-18 cm-24 cm-30 cm-m3 cm-12 cm-14 cm-35 cm-m4 cm-26 cm-07",
     "cm-31 cm-23 cm-29 cm-m5 cm-13 cm-27 cm-32 cm-m6 cm-17 cm-20",
     "cm-04 cm-16 cm-06 cm-m2 cm-11 cm-21 cm-22 cm-m1 cm-10 cm-03",
@@ -3565,14 +3533,14 @@ var LEAGUE_SETS = {
     "am-20 am-21 am-18 am-m1 am-31 am-07 am-24 am-m2 am-32 am-16",
     "am-26 am-29 am-12 am-m3 am-06 am-14 am-17 am-m4 am-08 am-33",
     "am-19 am-10 am-23 am-m5 am-27 am-11 am-03 am-m6 am-05 am-15",
-    "am-34 am-36 am-22 am-m2 am-28 am-25 am-09 am-m1 am-30 am-35",
+    "am-34 am-01 am-22 am-m2 am-28 am-25 am-09 am-m1 am-30 am-35",
     "am-26 am-18 am-06 am-m4 am-21 am-04 am-13 am-m3 am-24 am-31",
     "am-20 am-19 am-15 am-m6 am-12 am-14 am-03 am-m5 am-23 am-16",
     "am-10 am-29 am-35 am-m1 am-30 am-33 am-17 am-m2 am-09 am-11",
-    "am-36 am-34 am-05 am-m3 am-04 am-27 am-13 am-m4 am-08 am-25",
+    "am-02 am-34 am-05 am-m3 am-04 am-27 am-13 am-m4 am-08 am-25",
     "am-19 am-18 am-07 am-m5 am-23 am-32 am-22 am-m6 am-06 am-28",
     "am-10 am-17 am-31 am-m2 am-30 am-03 am-16 am-m1 am-24 am-12",
-    "am-34 am-36 am-15 am-m4 am-25 am-11 am-21 am-m3 am-04 am-08",
+    "am-34 am-01 am-15 am-m4 am-25 am-11 am-21 am-m3 am-04 am-08",
     "am-26 am-20 am-07 am-m6 am-13 am-27 am-33 am-m5 am-29 am-35"
   ],
   FB:[
@@ -3810,6 +3778,7 @@ function lgHome(){ if (location.search) history.replaceState(null, "", location.
 function openLgIntro(){
   var n = lgWeek(), run = lgRun(n);
   if (run && lgClose(run).score != null){ showLgRun(run); return; }
+  if (run && !run.res.length && lgPos()) run.pos = lgPos();      // עוד לא ענו על כלום: לפי העמדה של עכשיו
   test = {lg:n, pos:run ? run.pos : lgPos()}; nav("testIntro");
 }
 function lgClose(run){
@@ -3975,7 +3944,8 @@ function renderSummary(){
   var ok = r.filter(function(x){ return x.ok; }).length;
   var avg = avgRt(r);
   var prev = avgRt(attempts().filter(function(a){ return a.day !== today() && a.ts > Date.now() - 8 * 864e5; }));
-  el("suTitle").textContent = t("su.title", {name:profile.name});
+  el("suTitle").textContent = t("su.title");
+  var sk = streakNow(); el("suStreak").textContent = sk === 1 ? t("sk.day1") : sk ? t("sk.days", {n:sk}) : "";
   el("suBig").textContent = avg == null ? "–" : avg.toFixed(1);
   el("suBigL").textContent = t("su.bigL");
   var cmp = el("suCmp"); cmp.innerHTML = "";
@@ -4137,7 +4107,7 @@ function label(text, x, y, color){
   ctx.textAlign = "center"; ctx.textBaseline = "bottom";
   try { ctx.direction = "rtl"; } catch(e){}
   var half = ctx.measureText(text).width / 2 + 3; x = Math.max(half, Math.min(W - half, x));
-  ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.55)";
+  ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(0,0,0,.8)";
   ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y);
   ctx.restore();
 }
@@ -4151,7 +4121,7 @@ function drawPlayer(p, team){
   var ours = team !== "away" && team !== "gk";
   ctx.fillStyle = ours ? clubKit().c : FILL[team]; ctx.fill();
   if (ours){ drawKit(X(p.x), Y(p.y), r); ctx.beginPath(); ctx.arc(X(p.x), Y(p.y), r, 0, Math.PI*2); }
-  if (team === "me"){ meRing(X(p.x), Y(p.y), r); label(t("ui.you"), X(p.x), Y(p.y) - r * 1.5 - 3, FILL.me); return; }
+  if (team === "me"){ meRing(X(p.x), Y(p.y), r); return; }
   ctx.lineWidth = 1.5; ctx.strokeStyle = ours && clubKit().line ? clubKit().line : "rgba(0,0,0,.35)"; ctx.stroke();
 }
 function drawBall(p){
@@ -4288,6 +4258,7 @@ function render(now){
   ctx.clearRect(0, 0, W, H);
   drawPitch();
   sc.entities.forEach(function(e){ if (e.id !== "ball" && e.id !== S.hideId && !(S.hideOthers && e.id !== "me")) drawPlayer(posOf(e.id, now), e.team); });
+  if (S.hideId !== "me"){ var you = posOf("me", now); label(t("ui.you"), X(you.x), Y(you.y) - R0 * 1.5 - 3, FILL.me); }   // אחרי כל השחקנים, שאף אחד לא יכסה
   if (!S.hideOthers) drawBall(posOf("ball", now));
   if (sc.type === "marking" && S.phase === "decide"){
     var pulse = (Math.sin(now / 180) + 1) / 2;
@@ -4333,10 +4304,11 @@ function loop(now){
   raf = requestAnimationFrame(loop);
 }
 
+var FOG = false;   // ראייה מוגבלת: שמורה בצד לגרסה הבאה, כמצב משחק משלה. true מדליק אותה באימון
 function setup(data){
   sc = data;
   VT0 = VT = sc.view ? sc.view.top : 0.4; VB0 = VB = sc.view ? sc.view.bottom : 1.03;
-  S = {phase:"idle", fog:!!settings.fog, scans:0, scanStart:-1e9, choice:null, solution:false};
+  S = {phase:"idle", fog:FOG, scans:0, scanStart:-1e9, choice:null, solution:false};
   var kind = session ? session.kind : "";
   sc.decisionWindowMs = Math.round(mySecs() * 1000 * (sc.decisionWindowMs / 5000));
   if (timed(kind)){ sc.decisionWindowMs = session.secs ? session.secs * 1000 : TEST_MS; S.fog = false; }   // אותם תנאים לכולם
@@ -4575,6 +4547,7 @@ function completeDaily(){
 var fxAfter = null;
 function celebrate(from, to, after){
   fxAfter = after || null;
+  el("fxDone").textContent = t("su.title");
   el("fxOld").textContent = from;
   el("fxNew").textContent = to;
   el("fxText").textContent = to === 1 ? t("sk.day1") : t("sk.days", {n:to});
@@ -4655,6 +4628,19 @@ window.addEventListener("resize", function(){ refit(); evenOptions(); clearTimeo
 
 // יצאת לרגע באמצע מצב באימון? השעון מחכה. במבחן, במשחק השבוע ובליגה הוא ממשיך, אותם תנאים לכולם
 var awayAt = 0;
+// דף שנשאר פתוח בטלפון מלפני עדכון מתרענן לבד כשחוזרים אליו, רק במסך הבית ורק אם באמת עלתה גרסה חדשה
+var freshAt = Date.now();
+function freshPage(){
+  if (document.hidden || VIEW || !profile || el("s-home").hidden || Date.now() - freshAt < 6e5) return;
+  freshAt = Date.now();
+  fetch(location.pathname, {method:"HEAD", cache:"no-cache"}).then(function(r){
+    var now = Date.parse(r.headers.get("last-modified") || ""), mine = Date.parse(document.lastModified), k = "pressureFresh";
+    if (!r.ok || !(now > mine + 2000) || el("s-home").hidden || sessionStorage.getItem(k) === String(now)) return;
+    sessionStorage.setItem(k, String(now)); location.reload();
+  }).catch(function(){});
+}
+window.addEventListener("pageshow", freshPage);
+document.addEventListener("visibilitychange", freshPage);
 document.addEventListener("visibilitychange", function(){
   if (document.hidden){ awayAt = performance.now(); return; }
   if (awayAt && S && session && !timed(session.kind)){ var d = performance.now() - awayAt; ["cStart","t0","dStart","oStart","scanStart"].forEach(function(k){ if (S[k] != null) S[k] += d; }); }

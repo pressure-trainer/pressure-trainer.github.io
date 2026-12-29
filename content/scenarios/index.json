@@ -147,18 +147,6 @@
       ]
     },
     {
-      "id": "cb-14",
-      "position": "CB",
-      "type": "decision",
-      "difficulty": 2,
-      "styles": [
-        "fight"
-      ],
-      "topics": [
-        "duel"
-      ]
-    },
-    {
       "id": "cb-15",
       "position": "CB",
       "type": "decision",
@@ -1159,18 +1147,6 @@
       ],
       "topics": [
         "defend"
-      ]
-    },
-    {
-      "id": "dm-30",
-      "position": "DM",
-      "type": "decision",
-      "difficulty": 2,
-      "topics": [
-        "transition"
-      ],
-      "styles": [
-        "shield"
       ]
     },
     {
@@ -2722,18 +2698,6 @@
       ]
     },
     {
-      "id": "cm-33",
-      "position": "CM",
-      "type": "decision",
-      "difficulty": 1,
-      "topics": [
-        "receiving"
-      ],
-      "styles": [
-        "tempo"
-      ]
-    },
-    {
       "id": "cm-34",
       "position": "CM",
       "type": "decision",
@@ -3207,12 +3171,6 @@
       "position": "AM",
       "type": "decision",
       "difficulty": 2
-    },
-    {
-      "id": "am-36",
-      "position": "AM",
-      "type": "decision",
-      "difficulty": 1
     },
     {
       "id": "am-m1",

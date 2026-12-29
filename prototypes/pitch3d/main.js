@@ -1,8 +1,8 @@
 // ה-v בכתובות: מעלים אותו בכל פרסום, בכל הקבצים יחד, כדי שהדפדפן לא יישאר עם גרסה ישנה
 import * as THREE from './lib/three-lite.min.js';
-import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove } from './logic.js?v=28';
-import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=28';
-import { buildStadium, groundShadows, effects } from './stadium.js?v=28';
+import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove, firstPass, tightMarks, carryOn } from './logic.js?v=29';
+import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=29';
+import { buildStadium, groundShadows, effects } from './stadium.js?v=29';
 import { league } from './club.js?v=24';
 
 const $ = id => document.getElementById(id);
@@ -195,8 +195,8 @@ const crowdLevel = (v, t = .6) => { crowdWant = v; crowdGain?.gain.setTargetAtTi
 // רק מהלכים שהתשובה הנכונה בהם היא מסירה, והכדור בדרך אל השחקן
 const PASSES = ['fb-02', 'dm-01', 'dm-02'];   // ועוד המהלכים שב-plays.json
 const GAMES = {
-  pass: { name: 'יציאה מלחץ', flip: true, how: 'הכדור בדרך אליך. תסתכל מסביב ותיגע בחבר כדי למסור. ליד השער אפשר גם לגעת בשער כדי לבעוט, או בחץ כדי לעבור שחקן.', pool: PASSES, pre: 2600, look: 'תסתכל מסביב' },
-  first: { name: 'נגיעה ראשונה', how: 'תבחר למי למסור לפני שהכדור מגיע אליך. אחרי שהוא הגיע, כבר מאוחר.', pool: PASSES, flip: true, pre: 2600, look: 'תבחר לפני שהכדור מגיע' },
+  pass: { name: 'יציאה מלחץ', flip: true, how: 'הכדור בדרך אליך. תסתכל מסביב ותיגע בחבר כדי למסור. ליד השער אפשר גם לגעת בשער כדי לבעוט, או בחץ כדי לעבור שחקן.', pool: PASSES, pre: 700, look: 'תסתכל מסביב' },
+  first: { name: 'נגיעה ראשונה', how: 'תבחר למי למסור לפני שהכדור מגיע אליך. אחרי שהוא הגיע, כבר מאוחר.', pool: PASSES, flip: true, pre: 700, look: 'תבחר לפני שהכדור מגיע' },
   memory: { name: 'תמונה בראש', how: 'תסתכל מסביב ותזכור איפה כולם. ואז הם נעלמים, ואתה מראה איפה הם היו.', pool: ['cb-01', 'cb-02', 'cb-05', 'dm-01', 'dm-02', 'dm-03', 'fb-01'], flip: true, pre: 2600, look: 'תזכור איפה כולם' },
   mark: { name: 'על מי לשמור', how: 'הם מתקיפים. תסתכל מי רץ ותיגע ביריב שאתה לוקח.', pool: ['cb', 'dm', 'fb'].flatMap(p => [1, 2, 3, 4].map(i => `${p}-m${i}`)), flip: true, pre: 4600, look: 'על מי אתה שומר?' }
 };
@@ -240,7 +240,7 @@ function say(text, kind = '') { msg.textContent = text; msg.className = kind; }
 let verdict = null, told = false;
 function judge(o) {
   const out = o?.outcome, best = o && o.id === sc.correctOptionId;
-  verdict = !o ? ['✗ נגמר הזמן', 'bad'] : best && out.kind === 'good' ? ['✓ תשובה טובה', 'good'] : best || o.id.startsWith('late:') ? ['✗ רעיון טוב, אבל מאוחר מדי', 'bad'] : out.kind === 'bad' ? ['✗ תשובה לא טובה', 'bad'] : ['אפשרי, אבל היה טוב יותר', ''];
+  verdict = !o ? ['נגמר הזמן', 'bad'] : best && out.kind === 'good' ? ['תשובה טובה', 'good'] : best || o.id.startsWith('late:') ? ['רעיון טוב, אבל מאוחר מדי', 'bad'] : out.kind === 'bad' ? ['תשובה לא טובה', 'bad'] : ['אפשרי, אבל היה טוב יותר', ''];
   say(...verdict);
 }
 function tell(text) { told = true; say('', verdict[1]); const b = document.createElement('b'); b.textContent = verdict[0]; msg.append(b, text); }
@@ -545,7 +545,7 @@ function drawAll(get, dt, flight = 0) {
   if (!top) [x, z] = glide(x, z, X(b), Z(b), dt);
   mark.visible = meRing.visible = !top; mark.position.set(mg.x, 2.35 + (reduced ? 0 : Math.sin(performance.now() / 260) * .06), mg.z); meRing.position.set(mg.x, .035, mg.z);
   const moved = Math.hypot(x - ballMesh.position.x, z - ballMesh.position.z);
-  ballMesh.position.set(x, (mode === 'replay' || mode === 'board' ? 3 : .13) + flight, z); ballMesh.rotation.x -= moved * 4; ballBlob.position.set(x, .02, z);
+  ballMesh.position.set(x, (mode === 'replay' || mode === 'board' ? 3 : .13) + flight, z); ballMesh.rotation.x -= moved * 4; ballBlob.position.set(x, .02, z); ballBlob.scale.setScalar(Math.max(.001, 1 - flight / .8));   // כשהכדור באוויר נשאר רק הצל מהשמש, כדי שלא ייראו שני כתמים
   const go = mode === 'after' && decided?.outcome.goal, leave = !top && moved > .13 && dt > 0 && moved / dt > 9;
   if (leave && !flew) { const hard = go && s >= go.from - 60; turf(Math.atan2(x - was.x, -(z - was.z)), hard ? 1 : .5); thud(hard ? .7 : mode === 'after' && s < 500 ? .25 : 0); } flew = leave; was = { x, z };
   fx.update(ballMesh.position, dt, !top && !reduced);
@@ -715,11 +715,15 @@ function lighten() {
   stadium?.plain(level);
 }
 // מאחורי השחקן ומעליו. אחרי ההחלטה המצלמה נגררת עם הכדור
-let follow = 0, shifted = 0;
+let follow = 0, shifted = 0, wide = 0, slide = 0;
 function eye(me, ball, dt = 0) {
   follow = ball ? Math.min(1, follow + dt / 1.1) : 0;
-  const near = decided?.outcome.goal?.seg === 1 && mode === 'after' ? .5 : .72, k = near * follow * follow * (3 - 2 * follow), fx = X(me) + (ball ? (X(ball) - X(me)) * k : 0), fz = Z(me) + (ball ? (Z(ball) - Z(me)) * k : 0);
-  const tall = SH > SW, idle = mode === 'idle', R = idle ? tall ? RIG.menu : RIG.menuWide : tall ? RIG.tall : RIG.wide;
+  const near = decided?.outcome.goal?.seg === 1 && mode === 'after' ? .5 : .72, k = near * follow * follow * (3 - 2 * follow); let fx = X(me) + (ball ? (X(ball) - X(me)) * k : 0), fz = Z(me) + (ball ? (Z(ball) - Z(me)) * k : 0);
+  // אחרי מסירה המצלמה מתרחקת קצת, ואחרי מסירה אחורה הרבה יותר, כדי שיראו את קו ההגנה ולא רק את מי שקיבל
+  const out = mode === 'after' && ball && decided?.outcome, behind = out && !out.goal && !out.beat ? .25 + .75 * Math.max(0, Math.min(1, ((ball[1] - me[1]) * L - 4) / 9)) : 0;
+  if (!ball) wide = slide = 0; else { const w = Math.min(1, dt * 2.2); wide += (behind - wide) * w; const by = behind > .5 ? play.home.filter(id => id !== 'me' && players[id]).map(id => players[id].px - X(ball)).sort((a, b) => Math.abs(a) - Math.abs(b)).slice(0, 3) : [0]; slide += (Math.max(-5, Math.min(5, by.reduce((a, b) => a + b, 0) / by.length)) - slide) * w * .6; }
+  fx += slide * wide;
+  const tall = SH > SW, idle = mode === 'idle', R0 = idle ? tall ? RIG.menu : RIG.menuWide : tall ? RIG.tall : RIG.wide, z = wide * (tall ? 1.4 : .6), R = z ? { back: R0.back * (1 + z), up: R0.up * (1 + .85 * z), ahead: R0.ahead * (1 + .5 * z) } : R0;
   const sx = Math.sin(yaw), sz = -Math.cos(yaw), lim = (v, m) => Math.max(-m, Math.min(m, v));
   cam.position.set(lim(fx - sx * R.back, W / 2 + 7), R.up * (1 + (-.06 - pitch) * .9), lim(fz - sz * R.back, L / 2 + 6));
   cam.lookAt(fx + sx * R.ahead, idle && !tall ? 1 : 0, fz + sz * R.ahead);
@@ -805,7 +809,7 @@ async function next() {
 const NUM = { gk: 1, rb: 2, lb: 3, cb2: 5, cbL: 4, cbR: 5, me: 4, dm: 6, rw: 7, cm1: 8, st: 9, h_st: 9, cm2: 10, am: 10, cm: 8, cb: 5, lw: 11, gkA: 1 };
 const MINE = { CB: 4, FB: 2, DM: 6, CM: 8, AM: 10, WG: 7, ST: 9 };
 function setScenario(a) {
-  if (!a.mirrored) a = structuredClone(a);
+  if (!a.mirrored) a = structuredClone(a); firstPass(a); if (game !== 'memory') { tightMarks(a); carryOn(a); }
   for (const o of a.options) { aimShot(o.outcome); o.outcome = realPace(o.outcome); } aimShot(a.timeoutOutcome); a.timeoutOutcome = realPace(a.timeoutOutcome);
   const old = { players, discs, rings }; let away = 2;
   if (sc) { aim(null); clearTags(); }
@@ -828,7 +832,7 @@ async function load() {
   const crowd = loadCrowd(), turf = loadTurf(); crowd.catch(() => {}); turf.catch(() => {});
   const [a, b] = await Promise.all([only.startsWith('p3-') ? null : file(only && !only.includes('-m') ? only : 'cb-01'), get('../../content/i18n/he.json'), loadPlayers(), Promise.race([document.fonts.load('400 42px "Secular One"').catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]),
     // המהלכים שנכתבו לתלת ממד (נבנה ב-tools/build-plays.mjs). אם הקובץ לא הגיע, משחקים בששת הראשונים
-    get('./plays.json?v=28').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
+    get('./plays.json?v=29').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
       p?.plays.forEach(x => { files[x.id] = Promise.resolve(x); if (!PASSES.includes(x.id)) PASSES.push(x.id); });
       return Promise.all([a || file(PASSES.includes(only) ? only : 'cb-01'), { ...b, ...p?.text.he }]);
     });
@@ -847,7 +851,7 @@ const start = () => load().catch(err => { console.error(err); loading.tick = nul
 start();
 // אייפון משחרר לפעמים את הזיכרון הגרפי כשעוברים לאפליקציה אחרת
 gl.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => { if (renderer.getContext().isContextLost() && !document.hidden) window.loadFailed('המגרש נעצר. תלחץ "לנסות שוב".', 'context lost'); }, 4000); });
-gl.addEventListener('webglcontextrestored', () => location.replace('?app=1'));
+gl.addEventListener('webglcontextrestored', () => location.replace(location.pathname + '?app=1'));
 
 // לבדיקות אוטומטיות
 window.__p = { ball: ballMesh, get players() { return players; }, cam, scene, renderer, get buf() { return buf; }, get quiz() { return quiz; }, get sc() { return sc; }, get play() { return play; }, get game() { return game; }, mem: () => ({ ...renderer.info.memory }), get mode() { return mode; }, get t() { return t; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, get scan() { return scan; }, info: renderer.info, get crowd() { return stadium.count; }, get level() { return level; }, get queued() { return queued; }, get out() { return decided && decided.outcome.state; },
