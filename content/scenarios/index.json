@@ -3979,6 +3979,205 @@
       "styles": [
         "inside"
       ]
+    },
+    {
+      "id": "dm-37",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "receiving",
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-38",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-39",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-40",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-41",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "transition",
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-42",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "receiving",
+        "press"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-43",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "topics": [
+        "finish",
+        "receiving"
+      ],
+      "styles": [
+        "calm"
+      ]
+    },
+    {
+      "id": "dm-44",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-45",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 2,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-46",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-47",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-48",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish"
+      ],
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-49",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press",
+        "receiving"
+      ],
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-50",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-51",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "finish",
+        "transition"
+      ],
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "dm-52",
+      "position": "DM",
+      "type": "decision",
+      "difficulty": 3,
+      "styles": [
+        "long"
+      ]
+    },
+    {
+      "id": "cb-56",
+      "position": "CB",
+      "type": "decision",
+      "difficulty": 3,
+      "topics": [
+        "press"
+      ],
+      "styles": [
+        "build"
+      ]
     }
   ]
 }

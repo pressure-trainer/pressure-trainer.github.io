@@ -351,5 +351,22 @@
  "fb-50": "farSide",
  "fb-51": "safe",
  "fb-52": "steer",
- "fb-53": "pressLeaves"
+ "fb-53": "pressLeaves",
+ "dm-37": "oneTouch",
+ "dm-38": "pressLeaves",
+ "dm-39": "center",
+ "dm-40": "support",
+ "dm-41": "pressLeaves",
+ "dm-42": "third",
+ "dm-43": "finalThird",
+ "dm-44": "line",
+ "dm-45": "farSide",
+ "dm-46": "pressLeaves",
+ "dm-47": "window",
+ "dm-48": "finalThird",
+ "dm-49": "pressLeaves",
+ "dm-50": "window",
+ "dm-51": "window",
+ "dm-52": "decoy",
+ "cb-56": "pressLeaves"
 }
