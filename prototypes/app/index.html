@@ -41,7 +41,15 @@ try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.
 <meta name="apple-mobile-web-app-title" content="Pressure">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Pressure · אב טיפוס</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pressure">
+<meta property="og:title" content="Pressure · מחליטים מהר יותר במגרש">
+<meta property="og:description" content="5 דקות ביום. המגרש נעצר, ויש לך כמה שניות להחליט.">
+<meta property="og:image" content="https://pressure-trainer.github.io/prototypes/app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="he_IL">
+<title>Pressure</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700&display=swap" rel="stylesheet">
@@ -528,6 +536,8 @@ body.wide .sheet{width:var(--side);max-height:none;border-radius:0;padding:16px 
   .sheet,.caption{animation:none}
   .fx.play .fx-flame,.fx.play .odo .old,.fx.play .odo .new,.fx.play .fx-text,.fx.play .fx-sub,.fx.play .primary,.fx.play .spark{animation-duration:.01s;animation-delay:0s}
 }
+.toast{position:fixed;z-index:60;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));max-width:480px;margin:auto;padding:14px 16px;border-radius:4px;background:var(--chalk);color:#1D2A12;font-weight:700;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.toast[hidden]{display:none}
 .error{border:var(--dash);padding:14px;border-radius:4px;margin-top:20px}
 /* ליגת חברים */
 .lg-card h3{margin:0 0 4px;font-size:22px;overflow-wrap:anywhere}
@@ -557,6 +567,7 @@ a.secondary{color:inherit;text-decoration:none}
 </head>
 <body>
 <main class="app">
+  <p id="load" role="status" style="text-align:center;padding-top:38vh;font-size:20px;font-weight:700">טוען…</p>
 
   <!-- ============ מסך פתיחה ============ -->
   <section id="s-splash" hidden>
@@ -915,6 +926,7 @@ a.secondary{color:inherit;text-decoration:none}
 
   <div class="error" id="err" hidden></div>
 </main>
+<div class="toast" id="toast" role="alert" hidden></div>
 
 <nav class="tabs" id="tabs" hidden aria-label="ניווט ראשי">
   <div class="tabs-in">
@@ -988,12 +1000,20 @@ var principles = {};   // תרחיש -> עיקרון (content/scenarios/principl
 var legends = {};      // תמונה וקרדיט לכל סגנון (content/legends.json)
 var index = [], queue = [], sc = null, sessionTotal = 0, session = null;
 
+var kept = {};   // מצבים שכבר ירדו, כטקסט. כל שימוש מקבל עותק חדש
 function getJSON(path){
-  return fetch(BASE + path, {cache:"no-store"}).then(function(r){
+  var one = /^scenarios\/[a-z]+-m?\d+\.json$/.test(path);
+  if (one && kept[path]) return kept[path].then(JSON.parse);
+  var p = fetch(BASE + path, {cache:"no-store"}).then(function(r){
     if (!r.ok) throw new Error(path + " (" + r.status + ")");
-    return r.json();
+    return r.text();
   });
+  if (one){ kept[path] = p; p.catch(function(){ delete kept[path]; }); }
+  return p.then(JSON.parse);
 }
+function ahead(ids){ ids.forEach(function(id){ getJSON("scenarios/" + id + ".json").catch(function(){}); }); }   // כל האימון יורד מראש, כדי שניתוק באמצע לא יעצור אותו
+var toastT = 0;
+function toast(x){ var b = el("toast"); b.textContent = x; b.hidden = false; clearTimeout(toastT); toastT = setTimeout(function(){ b.hidden = true; }, 5000); }
 
 function boot(){
   Promise.all([getJSON("i18n/he.json"), getJSON("scenarios/index.json"), getJSON("scenarios/principles.json").catch(function(){ return {}; }), getJSON("legends.json").catch(function(){ return {}; })]).then(function(res){
@@ -1017,8 +1037,10 @@ function boot(){
     if (profile && new URLSearchParams(location.search).get("home")){ history.replaceState(null, "", location.pathname); nav("home"); return; }
     nav("splash");
   }).catch(function(e){
-    el("err").hidden = false;
-    el("err").textContent = "לא הצלחתי לטעון את התרחישים: " + e.message + ". צריך להריץ דרך שרת מקומי.";
+    if (window.console) console.error(e);
+    el("load").hidden = true; el("err").hidden = false; el("err").textContent = "";
+    el("err").appendChild(h("p", "", "אין חיבור לאינטרנט, או שהוא חלש. תבדוק ותנסה שוב."));
+    var again = h("button", "primary", "לנסות שוב"); again.addEventListener("click", function(){ location.reload(); }); el("err").appendChild(again);
   });
 }
 
@@ -1037,6 +1059,7 @@ function staticTexts(){
 var SCREENS = ["team","league","lgForm","testIntro","testEnd","q","send","modeEnd","splash","onboard","calibIntro","calibResult","waitlist","home","progress","profile","dev","review","play","summary","warmupDone","match"];
 var TABBED = {home:1, progress:1, profile:1};
 function nav(name){
+  el("load").hidden = true; backGuard(name);
   clubTheme();
   if (name !== "play") clubHush();
   SCREENS.forEach(function(s){ el("s-" + s).hidden = s !== name; });
@@ -1050,6 +1073,19 @@ function nav(name){
   viewBar(name);
   window.scrollTo(0, 0);
 }
+// כפתור החזרה של הטלפון: צעד אחד אחורה בתוך האפליקציה. יוצאים רק מהבית
+var BACK = {play:"closeBtn", q:"qClose", send:"sdClose", testIntro:"tiClose", testEnd:"teHome", league:"lgClose", lgForm:"lfClose", team:"tmClose", match:"maClose", summary:"suBtn",
+  calibResult:"crBtn", modeEnd:"meHome", warmupDone:"wdBtn", dev:"devClose", review:"rvHomeX"};
+function backGuard(name){ if (name !== "home" && name !== "splash" && !(history.state && history.state.inside)) try { history.pushState({inside:1}, ""); } catch(e){} }
+function shownScreen(){ return SCREENS.filter(function(s){ return !el("s-" + s).hidden; })[0]; }
+window.addEventListener("popstate", function(){
+  var s = shownScreen(); if (!s) return;
+  if (!el("fx").hidden){ el("fxBtn").click(); backGuard(shownScreen()); return; }
+  if (s === "onboard"){ var b = el("obBody").querySelector(".back"); if (b) b.click(); else nav(profile ? "profile" : "splash"); }
+  else if (BACK[s]) el(BACK[s]).click();
+  else if (s !== "home" && s !== "splash") nav(profile ? "home" : "splash");
+  backGuard(shownScreen());
+});
 document.querySelectorAll(".tab").forEach(function(b){ b.addEventListener("click", function(){ nav(b.getAttribute("data-tab")); }); });
 
 // ================= צפייה בליגות (בדיקה) =================
@@ -1431,12 +1467,13 @@ function renderHome(){
   el("dailyK").textContent = t("home.for", {name:profile.name});
   el("dailyBig").textContent = t("ui.dailyTitle");
   homePlan = planDaily();
-  el("dailyMeta").textContent = done ? t("ui.dailyDone")
+  var half = dailyLeft(), togo = half ? half.ids.length - half.res.length : 0;
+  el("dailyMeta").textContent = half ? t(togo > 1 ? "home.half" : togo ? "home.half1" : "home.half0", {n:togo}) : done ? t("ui.dailyDone")
     : homePlan.due ? t(homePlan.due === 1 ? "db.meta1" : "db.meta", {n:DAILY_COUNT, k:homePlan.due})
     : homePlan.fill ? t(homePlan.fill.own ? homePlan.fill.own === 1 ? "home.fill1" : "home.fill" : "home.fill0", {n:DAILY_COUNT, k:homePlan.fill.own})
     : homePlan.mine ? t(homePlan.mine === 1 ? "home.dailyMine1" : homePlan.mine >= DAILY_COUNT ? "home.dailyMineAll" : "home.dailyMine", {n:DAILY_COUNT, k:homePlan.mine})
     : t("ui.dailyMeta", {n:DAILY_COUNT});
-  el("dailyBtn").textContent = done ? t("ui.dailyAgain") : t("ui.dailyStart");
+  el("dailyBtn").textContent = half ? t("home.goOn") : done ? t("ui.dailyAgain") : t("ui.dailyStart");
 
   // יעד שבועי: כמה ימים השבוע (מיום ראשון) היה אימון
   var count = weekCount(), goal = weekGoal();
@@ -1553,8 +1590,10 @@ function fieldCard(box, cur, sub){
 }
 
 el("dailyBtn").addEventListener("click", function(){
-  var p = homePlan || planDaily(); homePlan = null;
-  startSession("daily", p.ids); session.plan = p;
+  var d = dailyLeft(), p = d ? d.plan : homePlan || planDaily(); homePlan = null;
+  session = {kind:"daily", plan:p, day:today(), ids:d ? d.ids : p.ids, total:(d ? d.ids : p.ids).length, results:d ? d.res : []};
+  queue = session.ids.slice(session.results.length); sessionTotal = session.total; ahead(queue);
+  next();
 });
 el("matchTodayBtn").addEventListener("click", function(){ startSession("warmup", pickWarmup()); });
 el("playedBtn").addEventListener("click", function(){ maStep = 0; maAns = {}; nav("match"); });
@@ -1696,6 +1735,12 @@ function planDaily(){
   return {ids:list.map(function(x){ return x.s.id; }), why:why, ago:ago, due:due.length, fill:fill, topic:k, mine:list.filter(function(x){ return x.topic || onStyle(x.s); }).length, n:list.filter(function(x){ return x.topic; }).length};
 }
 function pickDaily(){ return planDaily().ids; }
+// אימון שנעצר באמצע ממשיך מהמצב הבא, באותו יום ובאותה עמדה
+function dailyLeft(){
+  var d = store.get("daily", null);
+  return d && d.day === today() && d.pos === profile.pos && d.res.length && d.ids.every(function(id){ return index.some(function(s){ return s.id === id; }); }) ? d : null;
+}
+function dailySave(){ if (session && session.kind === "daily") store.set("daily", {day:session.day, pos:profile.pos, ids:session.ids, plan:session.plan, res:session.results}); }
 var homePlan = null;   // האימון שמחכה בבית: נבחר פעם אחת, כדי שמה שכתוב עליו יהיה נכון
 
 function pickWarmup(){
@@ -2005,7 +2050,7 @@ function teamStart(){
   var run = st.run || {to:st.n + 1, secs:TEAM_SECS[st.n + 1], ids:teamPick(), res:[]};
   if (run.res.length >= run.ids.length){ teamDone(run); return; }
   session = {kind:"trial", secs:run.secs, total:run.ids.length, results:run.res.slice(), match:run, save:function(r){ st.run = r; st.inv = false; teamSave(st); }};
-  queue = run.ids.slice(run.res.length); sessionTotal = run.ids.length;
+  queue = run.ids.slice(run.res.length); sessionTotal = run.ids.length; ahead(queue);
   next(); clubSound("crowd", [.1, .25, .4, .55, .65][run.to]); if (clubSnd) clubSnd.loop = true;
 }
 function teamDone(run){
@@ -2489,37 +2534,83 @@ bindSecs("secsCalib"); bindSecs("secsProfile");
 // ================= מצבים =================
 function records(){ return store.get("records", {}); }
 // משחק השבוע: שישה מצבים מכל העמדות, אותם מצבים לכולם, פעם אחת. מתחלף בכל יום שישי לפי התאריך בטלפון.
-// הרשימה קבועה כדי ששני חברים יקבלו תמיד אותו משחק. לא משנים שורה של שבוע שכבר התחיל. אחרי 18 שבועות חוזרים להתחלה.
-var MATCHES = [
-  "dm-14 fb-24 dm-09 cb-07 fb-13 cb-m4",
-  "fb-07 dm-m3 cb-14 fb-33 cb-09 dm-21",
-  "dm-34 fb-18 cb-21 dm-23 cb-04 fb-m4",
-  "dm-36 fb-04 cb-19 dm-35 cb-m3 fb-16",
-  "cb-32 dm-06 fb-05 cb-35 dm-m2 fb-35",
-  "fb-20 cb-16 dm-20 cb-05 dm-25 fb-m2",
-  "cb-26 fb-36 dm-33 fb-21 cb-m5 dm-05",
-  "fb-14 cb-27 fb-28 dm-04 cb-10 dm-m4",
-  "cb-20 dm-22 fb-31 cb-24 fb-m5 dm-31",
-  "cb-25 fb-27 dm-16 fb-17 dm-18 cb-m2",
-  "fb-34 dm-13 cb-06 dm-m6 fb-19 cb-29",
-  "cb-13 dm-12 fb-m3 dm-10 fb-10 cb-18",
-  "fb-22 cb-33 fb-23 dm-08 cb-m6 dm-17",
-  "cb-03 fb-29 cb-12 dm-m5 fb-03 dm-07",
-  "fb-26 dm-28 cb-34 dm-26 fb-m6 cb-30",
-  "dm-03 cb-31 fb-30 cb-15 fb-25 dm-19",
-  "dm-11 fb-06 cb-23 dm-27 cb-36 fb-08",
-  "dm-32 fb-09 cb-17 dm-15 cb-11 fb-12"
-];
+// לכל עמדה משחק משלה (בקשה של אייל). הרשימות קבועות כדי שכל מי שבאותה עמדה יקבל אותו משחק.
+// לא משנים שורה של שבוע שכבר התחיל. אחרי 7 שבועות חוזרים להתחלה.
+var WEEK_SETS = {
+  CB:[
+    "cb-20 cb-29 cb-25 cb-m2 cb-02 cb-18",
+    "cb-32 cb-26 cb-11 cb-m4 cb-16 cb-36",
+    "cb-03 cb-01 cb-06 cb-m3 cb-33 cb-08",
+    "cb-27 cb-17 cb-35 cb-m6 cb-30 cb-09",
+    "cb-34 cb-28 cb-14 cb-m1 cb-04 cb-21",
+    "cb-13 cb-12 cb-31 cb-m5 cb-23 cb-10",
+    "cb-05 cb-22 cb-07 cb-15 cb-19 cb-24"
+  ],
+  DM:[
+    "dm-03 dm-26 dm-23 dm-m4 dm-35 dm-21",
+    "dm-16 dm-05 dm-06 dm-m3 dm-30 dm-19",
+    "dm-36 dm-28 dm-29 dm-m5 dm-10 dm-31",
+    "dm-32 dm-04 dm-33 dm-m6 dm-07 dm-08",
+    "dm-14 dm-09 dm-11 dm-m2 dm-02 dm-17",
+    "dm-01 dm-18 dm-25 dm-m1 dm-15 dm-27",
+    "dm-20 dm-13 dm-22 dm-12 dm-34 dm-24"
+  ],
+  CM:[
+    "cm-30 cm-18 cm-01 cm-m6 cm-06 cm-07",
+    "cm-31 cm-36 cm-21 cm-m1 cm-02 cm-22",
+    "cm-12 cm-29 cm-03 cm-m2 cm-34 cm-32",
+    "cm-25 cm-24 cm-10 cm-m3 cm-15 cm-05",
+    "cm-09 cm-20 cm-08 cm-m5 cm-14 cm-28",
+    "cm-04 cm-23 cm-16 cm-m4 cm-33 cm-19",
+    "cm-13 cm-11 cm-27 cm-26 cm-17 cm-35"
+  ],
+  AM:[
+    "am-06 am-17 am-27 am-m4 am-15 am-14",
+    "am-02 am-21 am-08 am-m1 am-03 am-25",
+    "am-34 am-01 am-18 am-m2 am-13 am-09",
+    "am-26 am-20 am-11 am-m6 am-12 am-33",
+    "am-10 am-19 am-07 am-m5 am-05 am-22",
+    "am-31 am-35 am-30 am-m3 am-04 am-29",
+    "am-36 am-28 am-24 am-16 am-23 am-32"
+  ],
+  FB:[
+    "fb-27 fb-09 fb-06 fb-m6 fb-29 fb-10",
+    "fb-20 fb-11 fb-05 fb-m1 fb-04 fb-31",
+    "fb-07 fb-12 fb-03 fb-m2 fb-25 fb-32",
+    "fb-26 fb-14 fb-34 fb-m5 fb-24 fb-16",
+    "fb-36 fb-22 fb-01 fb-m3 fb-35 fb-08",
+    "fb-28 fb-30 fb-19 fb-m4 fb-15 fb-33",
+    "fb-17 fb-02 fb-13 fb-18 fb-21 fb-23"
+  ],
+  WG:[
+    "wg-13 wg-27 wg-24 wg-m4 wg-06 wg-18",
+    "wg-30 wg-21 wg-15 wg-m2 wg-05 wg-01",
+    "wg-29 wg-20 wg-36 wg-m3 wg-26 wg-23",
+    "wg-25 wg-08 wg-28 wg-m6 wg-02 wg-34",
+    "wg-22 wg-03 wg-10 wg-m1 wg-33 wg-31",
+    "wg-12 wg-14 wg-35 wg-m5 wg-11 wg-16",
+    "wg-32 wg-19 wg-17 wg-07 wg-04 wg-09"
+  ],
+  ST:[
+    "st-25 st-08 st-13 st-m5 st-35 st-26",
+    "st-04 st-05 st-01 st-m2 st-16 st-30",
+    "st-09 st-03 st-15 st-m3 st-18 st-17",
+    "st-12 st-23 st-11 st-m1 st-14 st-07",
+    "st-02 st-24 st-22 st-m4 st-06 st-36",
+    "st-20 st-33 st-32 st-19 st-34 st-31",
+    "st-28 st-37 st-21 st-10 st-27 st-29"
+  ]
+};
 var MATCH_FIRST = 2973;                      // השבוע של 25.12.2026 = משחק מספר 1
 var MATCH_MIN = [9, 23, 41, 58, 74, 90];     // הדקה שכתובה על כל מצב
 function matchWeek(){ var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - 1) / 7); }   // 1.1.1970 היה יום חמישי
 function matchNo(n){ return Math.max(1, n - MATCH_FIRST + 1); }
-function matchIds(n){ var l = MATCHES.length; return MATCHES[(((n - MATCH_FIRST) % l) + l) % l].split(" "); }
+function matchIds(n, pos){ var s = WEEK_SETS[pos] || WEEK_SETS.CB, l = s.length; return s[(((n - MATCH_FIRST) % l) + l) % l].split(" "); }
 function matches(){ return store.get("matches", []); }
-function matchOf(n){ return matches().filter(function(m){ return m.n === n; })[0] || null; }
+function matchOf(n){ return matches().filter(function(m){ return m.n === n && (m.ids || m.score != null); })[0] || null; }
 function saveMatch(m){ store.set("matches", matches().filter(function(x){ return x.n !== m.n; }).concat([m]).slice(-20)); }
 function matchClose(m){                      // כל המצבים שוחקו: מחשבים ציון פעם אחת
-  if (m.score != null || m.res.length < matchIds(m.n).length) return m;
+  if (m.score != null || m.res.length < m.ids.length) return m;
   m.score = Math.round(m.res.reduce(function(s, x){ return s + testPoints(x); }, 0) * 10 / m.res.length);
   m.ok = m.res.filter(function(x){ return x.ok; }).length;
   saveMatch(m); logUse("w");
@@ -2527,19 +2618,19 @@ function matchClose(m){                      // כל המצבים שוחקו: מ
 }
 function openMatch(){
   var n = matchWeek(), m = matchOf(n);
-  test = {week:n};
+  test = {week:n, pos:m && m.pos || lgPos() || "CB"};
   if (m && matchClose(m).score != null) showMatch(m); else nav("testIntro");
 }
 function startMatch(){
-  var n = test.week, m = matchOf(n) || {n:n, res:[]}, ids = matchIds(n);
+  var n = test.week, m = matchOf(n) || {n:n, pos:test.pos, ids:matchIds(n, test.pos), res:[]}, ids = m.ids;
   if (matchClose(m).score != null){ showMatch(m); return; }
   session = {kind:"weekly", total:ids.length, results:m.res.slice(), match:m, save:saveMatch};
-  queue = ids.slice(m.res.length); sessionTotal = ids.length;
+  queue = ids.slice(m.res.length); sessionTotal = ids.length; ahead(queue);
   next();
 }
 function showMatch(m){
   var prev = matches().filter(function(x){ return x.n < m.n && x.score != null; }).sort(function(a, b){ return b.n - a.n; })[0];
-  test = {week:m.n};
+  test = {week:m.n, pos:m.pos};
   session = {kind:"weekly", total:m.res.length, results:m.res, match:m, test:{res:{score:m.score, ok:m.ok, avg:avgRt(m.res)}, prev:prev || null}};
   nav("testEnd");
 }
@@ -2554,7 +2645,7 @@ function renderModes(){
     el("m" + id + "S").textContent = rec[k] ? t("q.best", {n:rec[k], total:Q_ROUNDS}) : t("q." + k + ".sub");
   });
   lgTile();
-  var w = matchOf(matchWeek()), left = w ? matchIds(w.n).length - w.res.length : 0, over = !!w && !left;
+  var w = matchOf(matchWeek()), left = w && w.score == null ? w.ids.length - w.res.length : 0, over = !!w && !left;
   if (over) matchClose(w);
   el("mWeekT").textContent = t("wk.title");
   el("mWeek").classList.toggle("fresh", !over);
@@ -2899,7 +2990,7 @@ function startQ(mode){
     nav("q");
     el("qTitle").textContent = t("q." + mode + ".title");
     qSetup();
-  }).catch(function(e){ alert(e.message); });
+  }).catch(function(){ toast(t("ts.net")); });
 }
 
 // השניות נקבעות לפי הרמה. מי שמזיז את הסרגל בוחר לעצמו, עד שהוא מחליף רמה
@@ -3093,8 +3184,9 @@ el("mScan").addEventListener("click", function(){ startQ("scan"); });
 // ---------- כל התרחישים (נטען פעם אחת למצבי הלוח) ----------
 var pool = null;
 function loadPool(){
-  if (pool) return Promise.resolve(pool);
-  return Promise.all(index.map(function(s){ return getJSON("scenarios/" + s.id + ".json"); })).then(function(a){ pool = a; return a; });
+  var pos = profile.pos;      // רק העמדה של השחקן (בקשה של אייל). גם נטען הרבה יותר מהר
+  if (pool && pool.pos === pos) return Promise.resolve(pool);
+  return Promise.all(index.filter(function(s){ return s.position === pos; }).map(function(s){ return getJSON("scenarios/" + s.id + ".json"); })).then(function(a){ pool = a; pool.pos = pos; return a; });
 }
 
 // ---------- מסך סוף מצב ----------
@@ -3114,6 +3206,7 @@ el("meAgain").addEventListener("click", function(){ if (lastMode) startQ(lastMod
 el("meHome").addEventListener("click", function(){ nav("home"); });
 el("mWeek").addEventListener("click", openMatch);
 el("m3d").addEventListener("click", function(){
+  if (!VIEW) try { history.replaceState(history.state, "", location.pathname + "?home=1"); } catch(e){}   // חזרה מהתלת ממד מגיעה לבית
   if (VIEW) try { sessionStorage.setItem("leagueViewUse", localStorage.getItem("pressure.use") || ""); } catch(e){}   // התלת ממד סופר סיבובים במקום האמיתי
   location.href = VIEW ? "../pitch3d/?s=&lg=" + clubLevel() : "../pitch3d/?app=1";   // עם app הדף מוחק את הכתובת לפני שהליגה נקראת
 });
@@ -3284,7 +3377,7 @@ var TESTS = {
   DM:{A:["dm-03","dm-09","dm-12","dm-m1","dm-04","dm-06","dm-15","dm-m4","dm-07","dm-10"],
       B:["dm-14","dm-16","dm-11","dm-m2","dm-05","dm-13","dm-20","dm-m3","dm-08","dm-17"]},
   CM:{A:["cm-09","cm-04","cm-03","cm-m1","cm-06","cm-07","cm-05","cm-10","cm-08","cm-11"],
-      B:["cm-04","cm-09","cm-02","cm-m1","cm-07","cm-01","cm-10","cm-06","cm-11","cm-05"]},
+      B:["cm-15","cm-21","cm-18","cm-m2","cm-24","cm-13","cm-27","cm-m3","cm-30","cm-34"]},
   AM:{A:["am-10","am-26","am-19","am-m1","am-14","am-17","am-13","am-m2","am-23","am-05"],
       B:["am-36","am-20","am-30","am-m3","am-31","am-33","am-24","am-m4","am-09","am-06"]},
   FB:{A:["fb-09","fb-07","fb-15","fb-m1","fb-03","fb-13","fb-11","fb-m2","fb-18","fb-08"],
@@ -3316,18 +3409,19 @@ function renderTestIntro(){
   var lg = test.lg, wk = test.week || lg, w = lg ? lgRun(lg) : wk && matchOf(wk);
   el("tiTitle").textContent = t(lg ? "lg.title" : wk ? "wk.title" : "ts.title");
   var ul = el("tiRules"); ul.innerHTML = "";
-  (lg ? ["lg.r1","lg.r2","lg.r3"] : wk ? ["wk.r1","wk.r2","wk.r3"] : ["ts.r1","ts.r2","ts.r3"]).forEach(function(k, i){ var li = h("li"); li.appendChild(h("b", "", i + 1)); li.appendChild(h("span", "", t(k, {pos:lg ? t("pos." + test.pos) : ""}))); ul.appendChild(li); });
-  el("tiPosL").hidden = el("tiPos").hidden = !!wk;
-  if (wk){ el("tiBtn").textContent = t(w ? "wk.go" : "ts.start"); el("tiLast").textContent = w ? t("wk.half") : ""; return; }
+  (lg ? ["lg.r1","lg.r2","lg.r3"] : wk ? ["wk.r1","wk.r2","wk.r3"] : ["ts.r1","ts.r2","ts.r3"]).forEach(function(k, i){ var li = h("li"); li.appendChild(h("b", "", i + 1)); li.appendChild(h("span", "", t(k, {pos:wk ? t("pos." + test.pos) : ""}))); ul.appendChild(li); });
+  var ask = !wk || !lg && !w && !profile;      // מי שבא מקישור ועוד אין לו עמדה, בוחר
+  el("tiPosL").hidden = el("tiPos").hidden = !ask;
+  if (wk && !ask){ el("tiBtn").textContent = t(w ? "wk.go" : "ts.start"); el("tiLast").textContent = w ? t("wk.half") : ""; return; }
   el("tiPosL").textContent = t("ts.pos");
   var box = el("tiPos"); box.innerHTML = "";
   ["CB","DM","CM","AM","FB","WG","ST"].forEach(function(p){
     var b = h("button", "", t("pos." + p)); b.setAttribute("aria-pressed", String(p === test.pos));
-    b.addEventListener("click", function(){ test = {pos:p, form:testShared || nextForm(p)}; renderTestIntro(); });
+    b.addEventListener("click", function(){ test = wk ? {week:wk, pos:p} : {pos:p, form:testShared || nextForm(p)}; renderTestIntro(); });
     box.appendChild(b);
   });
   el("tiBtn").textContent = t("ts.start");
-  var last = store.get("tests", []).filter(function(x){ return x.pos === test.pos; }).slice(-1)[0];
+  var last = !wk && store.get("tests", []).filter(function(x){ return x.pos === test.pos; }).slice(-1)[0];
   el("tiLast").textContent = last ? t("ts.last", {n:last.score}) : "";
 }
 function timed(kind){ return kind === "test" || kind === "weekly" || kind === "league" || kind === "trial"; }
@@ -3357,7 +3451,7 @@ function drawTestCard(){
   g.beginPath(); g.arc(540, 465, 250, 0, Math.PI * 2); g.stroke();
   g.strokeStyle = "rgba(242,239,230,.6)"; g.lineWidth = 5; g.setLineDash([20, 14]); g.strokeRect(40, 40, 1000, 1000); g.setLineDash([]);
   txt("PRESSURE", 135, 58, "#FFD23F");
-  txt(test.week ? t("wk.no", {n:matchNo(test.week)}) : t(test.lg ? "lg.card" : "ts.card", {pos:t("pos." + res.pos)}), 205, 44, "#F2EFE6", "600");
+  txt(test.week ? t("wk.no", {n:matchNo(test.week)}) + (test.pos ? " · " + t("pos." + test.pos) : "") : t(test.lg ? "lg.card" : "ts.card", {pos:t("pos." + res.pos)}), 205, 44, "#F2EFE6", "600");
   txt(String(res.score), 555, 330, "#FFD23F");
   txt(t("ts.of"), 640, 50, "#F2EFE6", "600");
   r.forEach(function(x, i){                                       // ריבוע לכל מצב, מימין לשמאל
@@ -3793,7 +3887,7 @@ el("maClose").addEventListener("click", function(){ nav("home"); });
 // ================= סשן תרחישים =================
 function startSession(kind, ids){
   session = {kind:kind, total:ids.length, results:[]};
-  queue = ids.slice(); sessionTotal = ids.length;
+  queue = ids.slice(); sessionTotal = ids.length; ahead(queue);
   next();
 }
 
@@ -3804,13 +3898,13 @@ function next(){
   if (!queue.length){ endSession(); return; }
   var id = queue.shift();
   var vary = session && (session.kind === "daily" || session.kind === "warmup"), mine = session;
-  getJSON("scenarios/" + id + ".json").then(function(d){ if (session === mine) setup(makeVariant(d, vary)); }).catch(function(e){ if (session !== mine) return; if (mine.kind === "trial"){ nav("team"); el("tmBody").appendChild(h("p", "muted", t("ts.net"))); return; } if (timed(mine.kind)){ el("tiLast").textContent = ""; nav("testIntro"); el("tiLast").textContent = t("ts.net"); return; } alert(e.message); nav(profile ? "home" : "onboard"); });
+  getJSON("scenarios/" + id + ".json").then(function(d){ if (session === mine) setup(makeVariant(d, vary)); }).catch(function(e){ if (session !== mine) return; if (mine.kind === "trial"){ nav("team"); el("tmBody").appendChild(h("p", "muted", t("ts.net"))); return; } if (timed(mine.kind)){ el("tiLast").textContent = ""; nav("testIntro"); el("tiLast").textContent = t("ts.net"); return; } toast(t("ts.net")); nav(profile ? "home" : "splash"); });
 }
 
 function endSession(){
   var kind = session ? session.kind : "single";
   if (kind === "daily"){
-    logUse("d");
+    store.set("daily", null); logUse("d");
     assignField();
     var from = completeDaily();
     if (from != null) celebrate(from, from + 1, function(){ nav("summary"); });
@@ -3844,6 +3938,7 @@ function recordResult(){
     session.results.push(testResult(r));
     session.match.res = session.results.slice(); session.save(session.match);
   } else if (session) session.results.push(session.kind === "test" ? testResult(r) : r);
+  dailySave();
   if (r.kind === "panel"){
     var pn = panelData(); pn.answers[sc.id] = {c:S.choice, ok:r.ok, rt:S.rt, dis:false}; store.set("panel", pn);
   }
@@ -3868,7 +3963,7 @@ function recordFollow(){
     var pn = panelData(); if (pn.answers[sc.id]){ pn.answers[sc.id].f = {c:f.choice, ok:f.ok, rt:f.rt, dis:false}; store.set("panel", pn); }
   }
   if (!session || !session.results.length) return;
-  var r = session.results[session.results.length - 1]; r.follow = f;
+  var r = session.results[session.results.length - 1]; r.follow = f; dailySave();
   if (kind === "single") return;
   var all = attempts(), last = all[all.length - 1];
   if (last && last.id === sc.id && last.ts === r.ts){ last.follow = f; store.set("attempts", all); }
@@ -4141,7 +4236,32 @@ function pace(ball, end){
   return c;
 }
 function runPace(){ var b = entity("ball"); return pace(b && b.track, sc.freezeAtMs); }
-function outPace(o){ return pace(o.tracks && o.tracks.ball, o.durationMs); }
+// אחרי התשובה: גם אף שחקן לא רץ יותר מ-10 מטר לשנייה. בקטע מהיר מדי הזמן נמתח לכולם יחד, אז מי שהגיע ראשון נשאר ראשון
+var RUN_MAX = 10;
+function outPace(o){
+  if (!o.tracks) return pace(null, o.durationMs);
+  var c = paces.get(o); if (c) return c;
+  var end = o.durationMs, times = {0:1}, legs = [], ks = [[0, 0]]; times[end] = 1;
+  Object.keys(o.tracks).forEach(function(id){
+    var tr = o.tracks[id];
+    for (var i = 1; i < tr.length; i++){
+      var a = tr[i-1], b = tr[i]; if (b[0] <= a[0] || a[0] >= end) continue;
+      var shot = id === "ball" && (b[2] <= 0.025 || b[2] >= 0.975) && Math.abs(b[1] - 0.5) < 0.16;
+      legs.push([a[0], b[0], meters({x:a[1], y:a[2]}, {x:b[1], y:b[2]}) * 1000 / (b[0] - a[0]) / (id !== "ball" ? RUN_MAX : shot ? SHOT_MAX : PASS_MAX)]);
+      times[a[0]] = 1; if (b[0] < end) times[b[0]] = 1;
+    }
+  });
+  var ts = Object.keys(times).map(Number).sort(function(a, b){ return a - b; });
+  for (var i = 1; i < ts.length; i++){
+    var k = legs.reduce(function(m, l){ return l[0] <= ts[i-1] && l[1] >= ts[i] ? Math.max(m, l[2]) : m; }, 1);
+    ks.push([ts[i], ks[i-1][1] + (ts[i] - ts[i-1]) * k]);
+  }
+  c = {ms:Math.round(ks[ks.length-1][1]), at:function(t){
+    for (var i = 1; i < ks.length; i++) if (t <= ks[i][1]) return ks[i-1][0] + (t - ks[i-1][1]) / (ks[i][1] - ks[i-1][1]) * (ks[i][0] - ks[i-1][0]);
+    return end;
+  }};
+  paces.set(o, c); return c;
+}
 
 function posOf(id, now){
   if (id === "me" && S.meAt) return S.meAt;
@@ -4533,7 +4653,13 @@ function refit(){
 }
 window.addEventListener("resize", function(){ refit(); evenOptions(); clearTimeout(refit.later); refit.later = setTimeout(function(){ refit(); evenOptions(); }, 350); });
 
-document.addEventListener("visibilitychange", function(){ if (!document.hidden) refit(); });
+// יצאת לרגע באמצע מצב באימון? השעון מחכה. במבחן, במשחק השבוע ובליגה הוא ממשיך, אותם תנאים לכולם
+var awayAt = 0;
+document.addEventListener("visibilitychange", function(){
+  if (document.hidden){ awayAt = performance.now(); return; }
+  if (awayAt && S && session && !timed(session.kind)){ var d = performance.now() - awayAt; ["cStart","t0","dStart","oStart","scanStart"].forEach(function(k){ if (S[k] != null) S[k] += d; }); }
+  awayAt = 0; refit();
+});
 
 boot();
 })();

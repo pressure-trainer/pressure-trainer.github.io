@@ -778,10 +778,14 @@ const file = id => files[id] ||= get(`../../content/scenarios/${id}.json`).catch
 const only = (new URLSearchParams(location.search).get('s') || '').replace(/[^\w-]/g, '');
 // שק מעורבב לכל מצב: אותו תרחיש לא חוזר עד שעברנו על כולם. נשמר במכשיר, כדי שגם אחרי רענון לא יתחילו מאותו מהלך
 const store = (k, v) => { try { return v === undefined ? JSON.parse(localStorage.getItem(k)) : localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
-const LAST = 'pitch3d-last', BAG = g => `pitch3d-bag-${g}-${GAMES[g].pool.length}`;   // האורך בשם: כשנוספים מהלכים השק מתחיל מחדש
+// רק מהלכים של העמדה שהשחקן בחר באפליקציה (בקשה של אייל). מי שנכנס בלי עמדה מקבל את כולם
+const MY_POS = (() => { let p = 'pressure.'; try { if (sessionStorage.getItem('leagueView')) p = 'pview.'; } catch { /* אין גישה */ } return String(store(p + 'profile')?.pos || ''); })();
+const isMine = id => id.replace('p3-', '').slice(0, 2).toUpperCase() === MY_POS;
+const poolOf = g => { const all = GAMES[g].pool, mine = all.filter(isMine); return mine.length ? mine : all; };
+const LAST = 'pitch3d-last', BAG = g => `pitch3d-bag-${g}-${MY_POS}${poolOf(g).length}`;   // האורך בשם: כשנוספים מהלכים השק מתחיל מחדש
 function draw() {
-  const pool = GAMES[game].pool;
-  if (only && (pool.includes(only) || (pool === PASSES && !only.includes('-m')))) return only;
+  const pool = poolOf(game);
+  if (only && (GAMES[game].pool.includes(only) || (GAMES[game].pool === PASSES && !only.includes('-m')))) return only;
   const last = store(LAST), kept = store(BAG(game));
   let bag = (Array.isArray(kept) ? kept : []).filter(id => pool.includes(id) && id !== last);
   if (!bag.length) bag = pool.filter(id => id !== last).map(id => [Math.random(), id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
@@ -833,7 +837,7 @@ async function load() {
   // הכרטיס הגרפי מכין את הכול ברקע לפני הציור הראשון, כדי שהמסך לא ייתקע
   await Promise.race([renderer.compileAsync(scene, cam).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]); ready = true; loadSounds();
   loading.tick = null; window.__ready = true; $('title').textContent = GAMES.pass.name; pick('pass'); $('go').disabled = false;
-  PASSES.forEach(id => file(id).catch(() => {}));   // כל המהלכים מראש, כדי שבאמצע המשחק לא תלויים ברשת
+  poolOf('pass').forEach(id => file(id).catch(() => {}));   // כל המהלכים מראש, כדי שבאמצע המשחק לא תלויים ברשת
 }
 let prev = performance.now();
 renderer.setAnimationLoop(() => { const n = performance.now(); const d = (n - prev) / 1000; prev = n; fitScreen(); step(Math.min(.2, d), d); });
