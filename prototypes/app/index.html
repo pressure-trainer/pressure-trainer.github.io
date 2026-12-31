@@ -12,7 +12,7 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   document.documentElement.classList.add("sb");
   document.addEventListener("DOMContentLoaded", function(){
     document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sbMark" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="-.886 0 0 0 1  0 -.659 0 0 .824  0 0 -.176 0 .247  0 0 0 1 0"/></filter></svg><canvas id="sbBack" width="1" height="1" aria-hidden="true"></canvas>');
-    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = "#375229"; c.fillRect(0, 0, 1, 1);
+    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = "#3F4E29"; c.fillRect(0, 0, 1, 1);
   });
 }
 </script>
@@ -34,7 +34,7 @@ try { if (sessionStorage.getItem("leagueView")) PFX = "pview."; } catch(e){}
 // צבע הליגה כבר מהרגע הראשון, בלי הבהוב
 try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.getItem(PFX + "team")) || {}).n || 0); } catch(e){}
 </script>
-<meta name="theme-color" content="#375229">
+<meta name="theme-color" content="#3F4E29">
 <meta name="robots" content="noindex">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,19 +58,19 @@ try { document.documentElement.setAttribute("data-lg", (JSON.parse(localStorage.
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
 /* צבעים מ־docs/design.md ("לוח טקטיקה") */
 :root{
-  --board:#375229; --board-2:#273C1D; --board-dark:#203119; --card:var(--board-2);
+  --board:#3F4E29; --board-2:#2D391D; --board-dark:#252E18; --card:var(--board-2);
   --chalk:#F2EFE6; --chalk-muted:#D9E1D5; --marker:#FFD23F; --on-marker:#1D2A12;
   --away:#F08A4B; --dash:2px dashed rgba(242,239,230,.55);
 }
 /* הלוח מקבל את צבעי הליגה. הצהוב של "אתה" ושל הכפתורים לא משתנה אף פעם */
-html[data-lg="1"]{--board:#2B4C25; --board-2:#1D3619; --board-dark:#172B14}
-html[data-lg="2"]{--board:#154C24; --board-2:#0C3618; --board-dark:#0B2A13}
-html[data-lg="3"]{--board:#003720; --board-2:#002211; --board-dark:#00170A}
-html[data-lg="4"]{--board:#004D1F; --board-2:#003713; --board-dark:#002B0F}
+html[data-lg="1"]{--board:#354D22; --board-2:#253817; --board-dark:#1E2D13}
+html[data-lg="2"]{--board:#284D1C; --board-2:#1B3712; --board-dark:#162C0F}
+html[data-lg="3"]{--board:#134D1A; --board-2:#0A3610; --board-dark:#092B0D}
+html[data-lg="4"]{--board:#004E19; --board-2:#00370F; --board-dark:#002B0C}
 #s-home .head{position:relative;isolation:isolate;align-items:flex-end;min-height:118px;margin-bottom:4px}
 .club-top{position:absolute;z-index:-1;inset:calc(-16px - env(safe-area-inset-top,0px)) -16px -16px;overflow:hidden;pointer-events:none}
 .club-top canvas{position:absolute;left:0;bottom:-26%;width:100%;height:auto;min-height:126%;object-fit:cover}
-.club-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,14,20,.18),rgba(8,14,20,.46) 52%,rgba(8,14,20,.12) 100%)}
+.club-top::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(8,14,20,.42),rgba(8,14,20,.5) 52%,rgba(8,14,20,.12) 100%)}
 .club-top{-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
 #s-home .head h1,#s-home .head p{text-shadow:0 1px 6px rgba(0,0,0,.75)}
 #s-home .head .muted{color:var(--chalk)}
@@ -393,11 +393,12 @@ canvas{display:block;width:100%}
   font-family:"Secular One",sans-serif;font-size:96px;color:var(--chalk);text-shadow:0 4px 24px rgba(0,0,0,.5)}
 .hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
   background:var(--marker);color:var(--on-marker);font-weight:700;font-size:16px;padding:6px 14px;border-radius:4px}
-.caption{position:absolute;left:12px;right:12px;top:12px;text-align:center;pointer-events:none;
+.caption{position:absolute;left:12px;right:12px;top:12px;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;text-align:center;pointer-events:none;
   font-family:"Secular One",sans-serif;font-size:24px;line-height:1.2;padding:10px 12px;border-radius:4px;animation:pop .25s ease-out}
 .caption.good{background:var(--marker);color:var(--on-marker)}
 .caption.bad{background:rgba(10,24,18,.92);color:var(--chalk);border:var(--dash)}
 .caption.neutral{background:var(--board-2);color:var(--chalk)}
+@media (max-height:600px){.caption{font-size:17px;padding:5px 10px}}
 @keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
 .timer{height:8px;background:var(--board-dark);border-radius:2px;overflow:hidden;margin:0 0 8px}
 .timer>i{display:block;height:100%;width:100%;background:var(--marker)}
@@ -471,7 +472,7 @@ body.wide #s-play #pTitle:not(.ask){display:block}
 body.wide #s-play #pTitle.ask{background:none;padding:0}
 body.wide #s-play .top .x{background:none}
 body.wide #s-play .caption,body.wide #s-play .hint{top:14px}
-body.wide .caption{left:0;right:0;margin:0 auto;width:min(520px,92%)}
+body.wide .caption{left:0;right:0;max-width:min(520px,92%)}
 body.wide #s-play.live #timer{margin-top:auto}
 body.wide #s-play.live #options,body.wide #s-play.live #prompt{margin-bottom:auto}
 body.wide .options{grid-template-columns:1fr;gap:8px}
@@ -1898,32 +1899,29 @@ function clubScene(l, shirt, cls){     // shirt: עם החולצה של השחק
   return c;
 }
 // ---------- אותו אצטדיון ואותם מדים על המגרש שמלמעלה ----------
-var TURF = [["#3F5A31", "#39542C"], ["#365831", "#2A4B25"], ["#235930", "#134A23"], ["#0B432B", "#00351F"], ["#025C2C", "#004B1C"]], TURF_CARD = [["#2E4423", "#293F1E"], ["#264121", "#1C3718"], ["#154120", "#073616"], ["#002D1A", "#002210"], ["#00431D", "#003610"]], turf = null;
+var TURF = [["#4B5A35", "#3E4D28"], ["#415A2E", "#344C21"], ["#345A29", "#264C1B"], ["#225B27", "#0F4A17"], ["#035D28", "#004A15"]], TURF_CARD = [["#374425", "#2D391B"], ["#2F431F", "#243815"], ["#24421A", "#19370F"], ["#144319", "#05360C"], ["#00451A", "#00350A"]], turf = null;
 function clubLevel(){ var s = store.get("team", null); return s ? s.n : 0; }
 function clubPlay(){ return session && session.kind === "trial" && session.match ? session.match.to : clubLevel(); }   // המבחן משוחק כבר באצטדיון הבא
 function clubKit(){ return KITS[clubPlay()]; }
-var CLUB_BOARD = ["#375229", "#2B4C25", "#154C24", "#003720", "#004D1F"];
-function mow(g, l, x0, y0, w, h, T2){      // הכיסוח: בליגה א׳ בלי פסים, אחר כך פסים רחבים, פסים צפופים, משבצות, ויהלומים בנבחרת
-  var i, j, q; T2 = T2 || TURF[l]; g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip(); g.fillStyle = T2[1]; g.fillRect(x0, y0, w, h); g.fillStyle = T2[0];
-  if (l === 1) for (i = 0; i < 8; i += 2) g.fillRect(x0, y0 + i * h / 8, w, h / 8);
-  if (l === 2) for (i = 0; i < 18; i += 2) g.fillRect(x0, y0 + i * h / 18, w, h / 18);
-  if (l === 3) for (i = 0; i < 14; i++) for (j = i % 2; j < 8; j += 2) g.fillRect(x0 + j * w / 8, y0 + i * h / 14, w / 8 + .5, h / 14 + .5);
-  if (l === 4){ q = w / 4.5; g.globalAlpha = .62; [1, -1].forEach(function(s){ for (i = -h; i < w + h; i += q){ g.beginPath(); g.moveTo(x0 + i, y0); g.lineTo(x0 + i + q / 2, y0); g.lineTo(x0 + i + q / 2 + s * h * .62, y0 + h); g.lineTo(x0 + i + s * h * .62, y0 + h); g.fill(); } }); }
-  g.restore();
+var CLUB_BOARD = ["#3F4E29", "#354D22", "#284D1C", "#134D1A", "#004E19"];
+function mow(g, l, x0, y0, w, h, T2){      // פסי כיסוח ישרים בלבד. מליגה לליגה הם צפופים, חדים ובולטים יותר
+  var n = [10, 10, 14, 18, 18][l], e = [.22, .13, .06, .03, .015][l], a = g.createLinearGradient(0, y0, 0, y0 + h), i; T2 = T2 || TURF[l];
+  a.addColorStop(0, T2[0]); for (i = 1; i < n; i++){ a.addColorStop((i - e) / n, T2[(i + 1) % 2]); a.addColorStop((i + e) / n, T2[i % 2]); } a.addColorStop(1, T2[(n + 1) % 2]);
+  g.fillStyle = a; g.fillRect(x0, y0, w, h);
 }
 function blades(g, l, W, H, a){ var r = seeded(l + 40), i, n = W * H / 52, k; for (k = 0; k < 2; k++){ g.fillStyle = k ? "rgba(255,255,210," + a + ")" : "rgba(0,20,0," + a * 1.5 + ")"; for (i = 0; i < n; i++) g.fillRect(r() * W, r() * H, .8, 1.6 + r() * 2.2); } }
 function wornGrass(g, W, H, k){ var r = seeded(9), i; for (i = 0; i < 9; i++){ var x = r() * W, y = r() * H, R = W * (.1 + r() * .16), a = g.createRadialGradient(x, y, 0, x, y, R); a.addColorStop(0, "rgba(134,108,66," + k + ")"); a.addColorStop(1, "rgba(134,108,66,0)"); g.fillStyle = a; g.fillRect(x - R, y - R, 2 * R, 2 * R); } }
 function grassCard(l){
   var W = 400, H = 760, c = h("canvas"), g = c.getContext("2d"); c.width = W * 1.3; c.height = H * 1.3; g.scale(1.3, 1.3);
-  mow(g, l, 0, 0, W, H, TURF_CARD[l]); if (!l) wornGrass(g, W, H, .16); blades(g, l, W, H, .03); return c;
+  mow(g, l, 0, 0, W, H, TURF_CARD[l]); if (l < 2) wornGrass(g, W, H, l ? .06 : .18); blades(g, l, W, H, .03); return c;
 }
 function grassPage(l){
   var W = 520, H = 1000, q = 1.3, c = h("canvas"), g = c.getContext("2d"), a; c.width = W * q; c.height = H * q; g.scale(q, q);
-  mow(g, l, 0, 0, W, H); if (!l) wornGrass(g, W, H, .22); blades(g, l, W, H, [.09, .06, .05, .045, .05][l]);
+  mow(g, l, 0, 0, W, H); if (l < 2) wornGrass(g, W, H, l ? .09 : .26); blades(g, l, W, H, [.09, .06, .05, .045, .05][l]);
   // האור: יום, שקיעה, זרקורים
   if (l < 2){ a = g.createLinearGradient(0, 0, W * .4, H); a.addColorStop(0, l ? "rgba(255,160,90,.15)" : "rgba(255,250,205,.13)"); a.addColorStop(.6, "rgba(0,0,0,0)"); a.addColorStop(1, l ? "rgba(10,14,40,.25)" : "rgba(0,0,0,.08)"); g.fillStyle = a; g.fillRect(0, 0, W, H); }
-  else { [0, W].forEach(function(x){ a = g.createRadialGradient(x, 60, 0, x, 60, 520); a.addColorStop(0, "rgba(235,255,220," + [0, 0, .13, .18, .14][l] + ")"); a.addColorStop(1, "rgba(235,255,220,0)"); g.fillStyle = a; g.fillRect(0, 0, W, H); });
-    a = g.createRadialGradient(W / 2, H * .42, 180, W / 2, H * .42, 720); a.addColorStop(0, "rgba(0,8,6,0)"); a.addColorStop(1, "rgba(0,8,6," + [0, 0, .28, .42, .30][l] + ")"); g.fillStyle = a; g.fillRect(0, 0, W, H); }
+  else { [0, W].forEach(function(x){ a = g.createRadialGradient(x, 60, 0, x, 60, 520); a.addColorStop(0, "rgba(235,255,220," + [0, 0, .09, .10, .11][l] + ")"); a.addColorStop(1, "rgba(235,255,220,0)"); g.fillStyle = a; g.fillRect(0, 0, W, H); });
+    a = g.createRadialGradient(W / 2, H * .42, 180, W / 2, H * .42, 720); a.addColorStop(0, "rgba(0,8,6,0)"); a.addColorStop(1, "rgba(0,8,6," + [0, 0, .30, .28, .24][l] + ")"); g.fillStyle = a; g.fillRect(0, 0, W, H); }
   return c;
 }
 function clubTheme(){          // צבע הלוח בכל המסכים. במבחן עלייה כבר של הליגה הבאה
@@ -2919,7 +2917,34 @@ function scanAnswer(k){
 }
 
 // מצבים שהתשובה בהם היא ריצה ארוכה עם יריב או אל הכדור: המקום בסוף הריצה לא הגיוני בתמונה שעומדת, אז הם לא ב"איפה אתה עומד?"
-var POS_SKIP = "cb-09 cb-16 cb-18 dm-27 dm-35 dm-m6 fb-17 fb-31 fb-33 fb-35 wg-01 wg-09 wg-14 wg-m1 wg-m2 st-03 st-m3 cm-11 cm-32 cm-m4 cm-m5 am-12 am-15 am-36 am-m5".split(" ");
+var POS_SKIP = "cb-09 cb-16 cb-18 dm-27 dm-35 dm-m6 fb-17 fb-31 fb-33 fb-35 wg-01 wg-09 wg-14 wg-m1 wg-m2 st-03 st-m3 cm-11 cm-32 cm-m4 cm-m5 am-12 am-15 am-36 am-m5 st-20 st-32 st-36 cm-47 cb-06 cb-11 cb-24 cb-28 cb-50 cb-53 fb-09 cm-19 cm-39 st-17 dm-37".split(" ");
+// מצבים שסוף הריצה לא מתאים לתמונה שעומדת: המקום נמדד מיריב. [היריב, מטרים הצידה, מטרים לכיוון השער שלנו]
+var POS_AT = {"cm-54":["m",1,2.6],"dm-m3":["r",-0.8,2.4],"cb-m5":["f",0.5,2.6],"cb-35":["m",0,2.4],"dm-29":["t",-2.2,4.5],"wg-m3":["m",1,2.5],"wg-m4":["m",-1,2.6],"st-m4":["m",-1,2.5],"st-m5":["c2",1.5,2.3],"st-28":["c2",-0.3,2.5],"fb-41":["w",0.3,2.6],"cm-m6":["m",-0.8,2.6],"fb-25":["w",-2,8],"cm-53":["m",0.5,5]};
+var POS_WHY = {"cm-54":"cm-54.why.pos", "dm-29":"dm-29.why.pos"};
+// נבדל בתמונה שעומדת: כמה מטרים המקום עובר את הקו (הבלם האחרון שלהם או הכדור, מה שקרוב יותר לשער). בלי נבדל בזריקת חוץ, או כשהכדור אצלם
+var POS_THROW = "wg-24 st-31".split(" ");
+function offLine(d){
+  if (POS_THROW.indexOf(d.id) >= 0) return null;
+  var b = freezeOf(d, "ball"), near = null, best = 1e9, ys = [];
+  d.entities.forEach(function(e){
+    if (e.id === "ball") return;
+    var p = freezeOf(d, e.id), m = meters(p, b); if (m < best){ best = m; near = e.team; }
+    if (e.team === "away") ys.push(p.y);
+  });
+  if (near === "away" || ys.length < 2) return null;
+  ys.sort(function(a, c){ return a - c; });
+  return Math.min(ys[1], b.y, 0.5);
+}
+function offBy(d, p){ var l = offLine(d); return l === null ? -99 : (l - p.y) * 105; }
+// המקום הנכון: סוף הריצה. אם הוא מעבר לקו, הנקודה על אותה ריצה שבה עוד עומדים מטר וחצי לפני הקו
+function posIdeal(d){
+  var a = POS_AT[d.id], q = a && freezeOf(d, a[0]);
+  if (q) return {p:{x:q.x + (d._mirror ? -1 : 1) * a[1] / 68, y:q.y + a[2] / 105}, held:false, fixed:true};
+  var tr = corOpt(d).outcome.tracks.me, e = trackEnd(tr), end = tr[tr.length-1][0], p = e, i;
+  if (offBy(d, e) <= 0) return {p:e, held:false};
+  for (i = 40; i >= 0 && offBy(d, p) > -1.5; i--) p = at(tr, end * i / 40, true);
+  return {p:p, held:true};
+}
 function qItems(mode){
   if (mode === "scan") return scanItems();
   var items = [];
@@ -2927,9 +2952,10 @@ function qItems(mode){
     var c = corOpt(d);
     if (mode === "pos"){
       var mt = c.outcome.tracks.me; if (!mt || POS_SKIP.indexOf(d.id) >= 0) return;
-      var ideal = trackEnd(mt);
+      var pi = posIdeal(d), ideal = pi.p;
+      if (pi.held && (offBy(d, ideal) > 0 || meters(ideal, freezeOf(d, "me")) < 4)) return;
       // מצבים שבהם הכדור אצלך לא מתאימים: מזיזים אותך, והכדור היה נשאר לבד
-      if (meters(ideal, freezeOf(d, "me")) >= 3 && meters(freezeOf(d, "me"), freezeOf(d, "ball")) >= 3) items.push({d:d, ideal:ideal});
+      if ((pi.fixed || meters(ideal, freezeOf(d, "me")) >= 3) && meters(freezeOf(d, "me"), freezeOf(d, "ball")) >= 3) items.push({d:d, ideal:ideal});
     }
   });
   items = byShown(items.filter(function(i){ return qSuits(i.d); }), mode, function(i){ return i.d.id; }, function(i){ return qFit(i.d); }).map(function(o){ return o.x; });
@@ -3063,7 +3089,8 @@ function qNext(){
   markShown(Q.mode, sc.id);
   // מה הנכון בגרסה הזו של המצב
   var cOpt = corOpt(sc);
-  Q.cur = {ideal:cOpt.outcome.tracks.me ? trackEnd(cOpt.outcome.tracks.me) : null, target:it.target};
+  var pi = Q.mode === "pos" ? posIdeal(sc) : null;
+  Q.cur = {ideal:pi && pi.p, held:pi && pi.held, target:it.target};
   el("qPitch").style.touchAction = Q.mode === "pos" ? "none" : "";   // גרירת השחקן לא גוללת את הדף
   if (Q.mode !== "scan") qView();
   Q.state = "ask"; Q.guess = null;
@@ -3129,8 +3156,9 @@ function qConfirmPos(){
   var ideal = Q.cur.ideal, m = meters(S.meAt, ideal), g = qGrade(m, LV[Q.level].tolPos), mine = S.meAt;
   S.qDraw = function(){ ring(ideal, "#FFD23F", 0.2); if (m > 1.5) arrow(mine, ideal, "#F2EFE6"); };
   render(performance.now());
-  showGrade(t("q.grade." + g.k, {m:Math.round(m)}), g.hit);
-  qDone(g.hit, tS(corOpt(sc).explainKey));
+  var off = offBy(sc, mine) > 1, hit = g.hit && !off;   // עד מטר זה עוד בקו
+  showGrade(off ? t("q.grade.off") : t("q.grade." + g.k, {m:Math.round(m)}), hit);
+  qDone(hit, tS(POS_WHY[sc.id] || corOpt(sc).explainKey) + (off || Q.cur.held ? " " + t("q.pos.line") : ""));
 }
 function qReveal(pt){
   var a = Q.ask, target = a.target, m = meters(pt, target), g = qGrade(m, LV[Q.level].tolScan);
@@ -4088,13 +4116,32 @@ function fit(st){
 function X(x){ return (x - VL) * PX; }
 function Y(y){ return (y - VT) / (VB - VT) * H; }
 
-function at(track, time, linear){
+// מהירות השחקן בנקודה i של המסלול. מי שממשיך בערך לאותו כיוון עובר בה בלי לעצור, ומי שמשנה כיוון עוצר לרגע
+function legV(a, b){ var d = b[0] - a[0]; return d > 0 ? [(b[1]-a[1]) * 68 / d, (b[2]-a[2]) * 105 / d] : [0, 0]; }
+function passV(p, n){
+  var a = Math.hypot(p[0], p[1]), b = Math.hypot(n[0], n[1]);
+  if (a < 0.0005 || b < 0.0005) return [0, 0];
+  var c = (p[0]*n[0] + p[1]*n[1]) / a / b; if (c <= 0.2) return [0, 0];
+  var x = p[0]/a + n[0]/b, y = p[1]/a + n[1]/b, l = Math.hypot(x, y), v = Math.min((a + b) / 2, 1.5 * Math.min(a, b)) * c;
+  return [x / l * v, y / l * v];
+}
+// before = המסלול שלפני (עד רגע הבחירה), open = המסלול נגמר ברגע הבחירה, ומי שרץ עדיין רץ
+function keyV(track, i, before, open){
+  var n = track.length - 1;
+  if (i > 0 && i < n) return passV(legV(track[i-1], track[i]), legV(track[i], track[i+1]));
+  if (i === 0) return before && before.length > 1 && n > 0 ? passV(legV(before[before.length-2], before[before.length-1]), legV(track[0], track[1])) : [0, 0];
+  return open && n > 0 ? legV(track[n-1], track[n]) : [0, 0];
+}
+function at(track, time, linear, before, open){
   if (track.length === 1 || time <= track[0][0]) return {x:track[0][1], y:track[0][2]};
   for (var i = 1; i < track.length; i++){
     var a = track[i-1], b = track[i];
     if (time <= b[0]){
       var u = (time - a[0]) / (b[0] - a[0]);
-      if (!linear) u = u * u * (3 - 2 * u);
+      if (!linear){
+        var d = b[0] - a[0], v = keyV(track, i-1, before, open), w = keyV(track, i, before, open), g = u * (1-u) * (1-u) * d, h = u * u * (u-1) * d, k = u * u * (3 - 2 * u);
+        return {x:a[1] + (b[1]-a[1])*k + (g*v[0] + h*w[0]) / 68, y:a[2] + (b[2]-a[2])*k + (g*v[1] + h*w[1]) / 105};
+      }
       return {x:a[1] + (b[1]-a[1])*u, y:a[2] + (b[2]-a[2])*u};
     }
   }
@@ -4263,14 +4310,15 @@ function outPace(o){
   paces.set(o, c); return c;
 }
 
+function runsOn(track){ return track.length > 1 && track[track.length-1][0] >= sc.freezeAtMs - 60; }
 function posOf(id, now){
   if (id === "me" && S.meAt) return S.meAt;
   var e = entity(id);
   if (S.phase === "countdown" || S.phase === "preview") return at(e.track, 0, id === "ball");
-  if (S.phase === "run") return at(e.track, Math.min(sc.freezeAtMs, runPace().at(now - S.t0)), id === "ball");
+  if (S.phase === "run") return at(e.track, Math.min(sc.freezeAtMs, runPace().at(now - S.t0)), id === "ball", null, runsOn(e.track));
   if ((S.phase === "outcome" || S.phase === "after") && S.out && S.out.tracks && S.out.tracks[id]){
     var tt = S.phase === "after" ? S.out.durationMs : Math.min(S.out.durationMs, outPace(S.out).at(now - S.oStart));
-    return at(S.out.tracks[id], tt, id === "ball");
+    return at(S.out.tracks[id], tt, id === "ball", runsOn(e.track) ? e.track : null);
   }
   return freezePos(id);
 }
@@ -4511,7 +4559,31 @@ function playOutcome(out, now){
   c.className = "caption " + (out.kind || "neutral");
   c.textContent = (S.solution ? t("ui.solutionPrefix") : "") + tS(out.captionKey);
   c.hidden = false;
+  placeCaption(c, out);
   if (!raf) raf = requestAnimationFrame(loop);
+}
+// המשפט עולה במקום הפנוי הכי נמוך על המגרש: לא על הכדור, לא עליך ולא על מי שליד הכדור, מהבחירה ועד סוף המהלך
+function placeCaption(c, out){
+  c.style.top = "";
+  var w = c.offsetWidth / 2 + R0 + 4, h = c.offsetHeight, st = el("stage"), sw = st.clientWidth, sh = st.clientHeight, lo = c.offsetTop, hi = sh - h - 8;
+  if (!h || hi <= lo) return;
+  var ms = outPace(out).ms, pts = [], i, n = 24;
+  for (i = 0; i <= n; i++){
+    var now = S.oStart + ms * i / n, b = posOf("ball", now);
+    pts.push([X(b.x), Y(b.y), 120, 0]);
+    sc.entities.forEach(function(e){
+      if (e.id === "ball") return;
+      var p = posOf(e.id, now);
+      pts.push([X(p.x), Y(p.y), e.id === "me" ? 30 : meters(p, b) < 8 ? 12 : 3, e.id === "me" ? R0 * 1.5 + 16 : 0]);
+    });
+  }
+  var best = lo, low = Infinity;
+  for (var y = hi; y >= lo; y -= 4){
+    var cost = 0;
+    pts.forEach(function(p){ if (Math.abs(p[0] - sw / 2) < w && p[1] + R0 + 3 > y && p[1] - R0 - 3 - p[3] < y + h) cost += p[2]; });
+    if (cost < low){ low = cost; best = y; }
+  }
+  c.style.top = best + "px";
 }
 
 function openSheet(){

@@ -126,6 +126,14 @@ export function closeUp(sc) {
   return sc;
 }
 
+// קו המסירה של התשובה הנכונה נראה פתוח ברגע ההחלטה ובזמן שהכדור בדרך (הערה של אייל, 30.12.2026: "הוא חסום").
+// sc.clear אומר מי מהיריבים עומד כמה מטרים הצידה. חושב מראש (project files: player-types/iphone-30dec/source/clear.mjs), אחרי closeUp
+export function clearWay(sc) {
+  if (!sc.clear || sc.cleared) return sc; sc.cleared = Object.keys(sc.clear);
+  for (const id of sc.cleared) { const e = sc.entities.find(x => x.id === id), k = sc.mirrored ? -1 : 1, [dx, dy] = sc.clear[id]; e.track = e.track.map(q => [q[0], q[1] + dx * k / W, q[2] + dy / L]); }
+  return sc;
+}
+
 export class Play {
   constructor(sc) {
     this.sc = sc;
@@ -153,7 +161,10 @@ export class Play {
   live(id, t) {
     if (id === 'gkA') return calm(u => this.live('ball', t + u));
     const p = this.pure(id, t); if (!this.runs) return p;
-    const o = this.off(id, t); return [p[0] + o[0], p[1] + o[1]];
+    const o = this.off(id, t), q = [p[0] + o[0], p[1] + o[1]];
+    // hold: מי שמחכה למסירה לא עובר את הבלם האחרון שלהם, גם אם מחכים להחלטה
+    if (t > this.T && this.sc.hold?.includes(id)) q[1] = Math.max(q[1], Math.min(.5, ...this.away.filter(i => i !== 'gkA').map(i => this.live(i, t)[1])) + .003);
+    return q;
   }
   pure(id, t) {
     const e = this.ents[id], p = at(e.track, t);
@@ -386,7 +397,7 @@ export class Play {
     const tr = out.tracks[id]; if (id === 'ball' || !tr || this.marking) return this.plain(id, d, s, out, isTimeout);
     if (this.capped?.d !== d || this.capped.out !== out) this.capped = { d, out, t: {} };
     const c = this.capped.t[id] ??= (() => {
-      if (!tr.some((n, i) => i && meters(n.slice(1), tr[i - 1].slice(1)) > (n[0] - tr[i - 1][0]) * .0078)) return 0;
+      if (!(this.away.includes(id) && !isTimeout && this.stride(d, out)) && !tr.some((n, i) => i && meters(n.slice(1), tr[i - 1].slice(1)) > (n[0] - tr[i - 1][0]) * .0078)) return 0;
       const P = [this.plain(id, d, 0, out, isTimeout)]; let [x, y] = P[0];
       for (let j = 1; j <= 350; j++) { const q = this.plain(id, d, j * 20, out, isTimeout), g = meters([x, y], q), k = g > .156 ? .156 / g : 1; x += (q[0] - x) * k; y += (q[1] - y) * k; P.push([x, y]); }
       P.end = P.findIndex(p => meters(p, P[350]) < .05) * 20; return P;
@@ -394,13 +405,46 @@ export class Play {
     if (!c) return this.plain(id, d, s, out, isTimeout);
     const k = Math.max(0, Math.min(349.999, s / 20)), a = Math.floor(k), f = k - a; return [c[a][0] + (c[a + 1][0] - c[a][0]) * f, c[a][1] + (c[a + 1][1] - c[a][1]) * f];
   }
+  // מי שרץ כשמסרו לו ממשיך לרוץ, והכדור נמסר לפניו (הערה של אייל, 30.12.2026: המגן נעצר, הסתובב, קיבל והמשיך).
+  // S = כמה רחוק מהמקום הכתוב הוא מקבל. כל מה שהוא עושה עם הכדור זז איתו, והמסירה הבאה יוצאת משם
+  stride(d, out) {
+    if (this.going?.d === d && this.going.out === out) return this.going.r;
+    const c = this.going = { d, out, r: null }, id = out.to || out.rec, tr = out.tracks.ball, A = tr?.[1]?.[0] || 0;
+    if (this.marking || !this.runs || !A || !id || id === 'gk' || out.beat || !this.home.includes(id)) return null;
+    const own = out.tracks[id], m = p => [p[0] * W, p[1] * L], pt = m(tr[1].slice(1)), was = own ? m(at(own, A)) : m(this.pure(id, d));
+    if (Math.hypot(was[0] - pt[0], was[1] - pt[1]) > 2.7) return null;                         // המסירה לא הגיעה אליו
+    const p0 = m(this.live(id, d)), b = m(this.live(id, d - 160)), vx = (p0[0] - b[0]) / .16, vy = (p0[1] - b[1]) / .16, v0 = Math.hypot(vx, vy);
+    if (v0 < .9) return null;
+    const T0 = m(this.live(id, this.T)), T1 = m(this.live(id, this.T - 300)), quick = Math.hypot(T0[0] - T1[0], T0[1] - T1[1]) / .3;   // כמה מהר הוא רץ ברגע שהכדור הגיע אליך
+    const me = m(this.live('me', d)), ux = vx / v0, uy = vy / v0, gap = Math.hypot(me[0] - p0[0], me[1] - p0[1]), come = ((me[0] - p0[0]) * ux + (me[1] - p0[1]) * uy) / gap;
+    const top = come > .5 ? Math.max(2.2, Math.min(v0, 3.4)) : Math.max(Math.min(v0, 5.6), quick > 3 ? 3.4 : 2.2), a = A / 1000, far = u => v0 * u + (top - v0) * (u - .35 * (1 - Math.exp(-u / .35)));
+    const foes = this.away.filter(i => i !== 'gkA' && !out.tracks[i]), late = own ? own.filter(n => n[0] > A).map(n => m(n.slice(1))) : [], inside = p => p[0] > 2 && p[0] < W - 2 && p[1] > 6 && p[1] < L - 6;
+    // אם הדרך ישר חסומה או נגמר המגרש, הוא מתעקל קצת, ורק אם גם זה לא עוזר הוא מאט
+    const tries = [1.8, 1.35].flatMap(room => [1, .8, .65].flatMap(f => [0, .3, -.3, .6, -.6, .9, -.9].map(w => [f, w, room]))).concat([[.45, 0, 1.35], [.45, .6, 1.35], [.45, -.6, 1.35], [.28, 0, 0]]);
+    for (const [f, w, room] of tries) {
+      const run = u => { const t = w * soft(u / a), c = Math.cos(t), n = Math.sin(t), e = far(u) * f; return [p0[0] + (ux * c - uy * n) * e, p0[1] + (ux * n + uy * c) * e]; }, q = run(a), S = [q[0] - was[0], q[1] - was[1]], D = Math.hypot(q[0] - me[0], q[1] - me[1]);
+      if (f > .28 && (!inside(q) || late.some(p => !inside([p[0] + S[0], p[1] + S[1]])) || D / a > 22 || D < Math.min(5, gap * .7))) continue;
+      if (f > .28 && out.kind !== 'bad') { let ok = true; for (let k = .1; k <= 1 && ok; k += .05) { const x = me[0] + (q[0] - me[0]) * k, y = me[1] + (q[1] - me[1]) * k; for (const o of foes) { const e = m(this.live(o, d + k * A)); if (Math.hypot(e[0] - x, e[1] - y) < room) { ok = false; break; } } } if (!ok) continue; }
+      const cruise = (top + (v0 - top) * Math.exp(-a / .35)) * f, still = !late.some((p, i) => Math.hypot(p[0] - was[0], p[1] - was[1]) > 1.5);
+      let last = 1; while (last + 1 < tr.length && Math.hypot(...(() => { const n = m(tr[last + 1].slice(1)), h = own ? m(at(own, tr[last + 1][0])) : was; return [n[0] - h[0], n[1] - h[1]]; })()) < 2.7) last++;
+      return c.r = { id, A, f, w, S: [S[0] / W, S[1] / L], last, at: s => {
+        const u = Math.max(0, s) / 1000; let p;
+        if (u <= a) p = run(u); else if (still) { const e = cruise * .7 * (1 - Math.exp(-(u - a) / .7)); const c = Math.cos(w), n = Math.sin(w); p = [q[0] + (ux * c - uy * n) * e, q[1] + (ux * n + uy * c) * e]; }
+        else { const n = m(at(own, s)); p = [n[0] + S[0], n[1] + S[1]]; }
+        return [p[0] / W, p[1] / L];
+      } };
+    }
+    return null;
+  }
   plain(id, d, s, outcome, isTimeout) {
+    const go = isTimeout ? null : this.stride(d, outcome); if (go && go.id === id) return go.at(s);
     const tr = id === 'ball' ? this.ballTrack(d, outcome, isTimeout) : outcome.tracks[id];
     const f = this.fetch;
     if (f && f.id === id && f.d === d && f.out === outcome) { const p = this.live(id, d + s), k = soft((s - f.from) / (f.to - f.from)); return [p[0] + f.add[0] * k, p[1] + f.add[1] * k]; }
     if (!tr) return this.live(id, id === this.presser ? d : d + s);
     const skip = isTimeout ? (outcome.tracks[this.presser]?.[1]?.[0] || 0) : 0, own = this.runs && !outcome.abs;
     const base = own ? this.pure(id, d) : this.live(id, d);
+    if (go && !own && id !== 'ball' && meters(at(tr, go.A), at(outcome.tracks.ball, go.A)) < 3.5) { const p = at(tr, s), k = Math.min(1, s / go.A); return [p[0] + go.S[0] * k, p[1] + go.S[1] * k]; }
     const p = at(tr, s + skip), z = at(tr, skip), k = Math.max(0, 1 - s / 500), q = [p[0] + (base[0] - z[0]) * k, p[1] + (base[1] - z[1]) * k];
     if (!own || id === 'ball') return q;
     const o = this.carry(id, d, s, outcome, isTimeout); return [q[0] + o[0], q[1] + o[1]];
@@ -413,7 +457,8 @@ export class Play {
     const pt = tr[1].slice(1), was = id => out.tracks[id] ? at(out.tracks[id], A) : this.pure(id, d + A), dist = id => meters(was(id), pt);
     const near = [...this.home, ...this.away].sort((a, b) => dist(a) - dist(b))[0];
     if (dist(near) > 2.6 || near === 'me') return r;
-    r.own = near;
+    r.own = near; const go = this.stride(d, out);
+    if (go) { r.go = go; r.own = go.id; r.shift = go.S; for (const id in out.tracks) if (id !== 'ball' && this.away.includes(id) && dist(id) < 3.5) r.with.add(id); return r; }
     if (this.home.includes(near)) r.shift = this.off(near, d + A);
     else if (out.to) { const me = this.pure('me', d), k = Math.min(1, meters(me, pt) / Math.max(1, meters(me, this.pure(out.to, d)))), o = this.off(out.to, d + A); r.shift = [o[0] * k, o[1] * k]; }
     for (const id in out.tracks) if (id !== 'ball' && id !== near && this.away.includes(id) && dist(id) < 3.5) r.with.add(id);
@@ -421,15 +466,17 @@ export class Play {
     return r;
   }
   carry(id, d, s, out, isTimeout) {
-    const r = this.pass(d, out, isTimeout), A = Math.max(r.A, 500), back = 1 - soft((s - r.A) / 900);
+    const r = this.pass(d, out, isTimeout), A = Math.max(r.A, 500), back = r.go ? 1 : 1 - soft((s - r.A) / 900);
     if (r.own === id && !r.with.has(id)) { const o = s < r.A ? this.off(id, d + s) : r.shift; return [o[0] * back, o[1] * back]; }
-    const o = this.off(id, d + s), w = 1 - soft(s / (r.with.has(id) ? A : Math.max(A, 1600))), g = r.with.has(id) ? soft(s / Math.max(1, r.A)) * back : 0;
+    const o = this.off(id, d + s), w = 1 - soft(s / (r.with.has(id) ? A : Math.max(A, 1600))), g = r.with.has(id) ? (r.go ? Math.min(1, s / r.A) : soft(s / Math.max(1, r.A))) * back : 0;
     return [o[0] * w + r.shift[0] * g, o[1] * w + r.shift[1] * g];
   }
   ballTrack(d, out, isTimeout) {
-    const tr = out.tracks.ball; if (!tr || !this.runs || out.abs) return tr;
+    const tr = out.tracks.ball; if (!tr || !this.runs) return tr;
+    const go = isTimeout ? null : this.stride(d, out), last = tr.length - 1;
+    if (go) return go.ball ||= tr.map(([ms, x, y], i) => i && i <= go.last && !(i === last && (out.shot || out.goal)) ? [ms, x + go.S[0], y + go.S[1]] : [ms, x, y]);
+    if (out.abs) return tr;
     const r = this.pass(d, out, isTimeout); if (r.ball) return r.ball;
-    const last = tr.length - 1;
     return r.ball = tr.map(([ms, x, y], i) => {
       if (!i || (i === last && (out.shot || out.goal))) return [ms, x, y];
       const k = i === 1 ? 1 : 1 - soft((ms - r.A) / 900); return [ms, x + r.shift[0] * k, y + r.shift[1] * k];

@@ -1,9 +1,10 @@
 // ה-v בכתובות: מעלים אותו בכל פרסום, בכל הקבצים יחד, כדי שהדפדפן לא יישאר עם גרסה ישנה
 import * as THREE from './lib/three-lite.min.js';
-import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove, firstPass, tightMarks, closeUp, carryOn } from './logic.js?v=31';
-import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=31';
-import { buildStadium, groundShadows, effects } from './stadium.js?v=31';
-import { league } from './club.js?v=31';
+import { W, L, Play, Scan, bearing, angleDiff, meters, passOutcome, mirror, swapLR, memoryTargets, aimShot, ballEvents, realPace, persist, loading, moveOutcome, optionOutcome, isMove, firstPass, tightMarks, closeUp, clearWay, carryOn } from './logic.js?v=32';
+import { loadPlayers, loadCrowd, loadTurf, dress, lit, Player, CONTACT, BALL } from './players.js?v=32';
+import { buildStadium, groundShadows, effects } from './stadium.js?v=32';
+import { league } from './club.js?v=32';
+import { buildTunnel } from './tunnel.js?v=32';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage'), msg = $('msg'), tags = $('tags'), press = $('press');
@@ -62,7 +63,7 @@ function toBall(id, p, ballP) {
 function pose(id, p, dt, ballP) {
   // מי שמחוץ למבט לא מצויר ולא מונפש, כדי ש־22 שחקנים ירוצו חלק בטלפון
   const dx = X(p) - cam.position.x, dz = Z(p) - cam.position.z, far = Math.hypot(dx, dz), top = mode === 'replay' || mode === 'board';
-  const seen = top || far < 6 || Math.abs(angleDiff(Math.atan2(dx, -dz), yaw)) < halfFov + .2;
+  const seen = top || !!fly || far < 6 || Math.abs(angleDiff(Math.atan2(dx, -dz), yaw)) < halfFov + .2;
   // השוער שלנו זז על הקו לפי הכדור. השוער שלהם: guard ב-logic.js
   let x = X(p) + (id === 'gk' ? Math.max(-1.6, Math.min(1.6, (ballP[0] - p[0]) * W * .1)) : 0);
   let z = Z(p); const m = players.me;
@@ -201,6 +202,10 @@ const GAMES = {
   mark: { name: 'על מי לשמור', how: 'הם מתקיפים. תסתכל מי רץ ותיגע ביריב שאתה לוקח.', pool: ['cb', 'dm', 'fb'].flatMap(p => [1, 2, 3, 4].map(i => `${p}-m${i}`)), flip: true, pre: 4600, look: 'על מי אתה שומר?' }
 };
 let events = [], calls = [];
+// מסך הפתיחה: עומדים במנהרה (tunnel.js). fly = היציאה ממנה אל השחקן, planned = המהלך שכבר עומד על המגרש
+let tunnel = null, fly = null, planned = null;
+const showTunnel = on => { stage.classList.toggle('tunnel', on && !!tunnel); if (tunnel) tunnel.group.visible = on; if (on) { fly = null; stage.classList.remove('fly'); } };
+const idleTime = () => -4000 - performance.now() % 6e5;
 let game = 'pass', runId = 0, late = false, queuedAt = 0, quiz = null;
 
 /* ---------- משחק ---------- */
@@ -300,7 +305,7 @@ function begin() {
   calls = game === 'pass' || game === 'first' ? sc.options.filter(o => typeof o.target === 'string' && o.target !== 'gk' && players[o.target]).map(o => [Math.random(), o.target]).sort((a, b) => a[0] - b[0]).slice(0, 2).map(([, id], i) => ({ id, at: play.T * (.18 + i * .36) })) : [];
   say(game === 'memory' ? G.look : txt(sc.id + '.intro'));
   if (coach) say('תחליק כדי להסתכל מסביב');
-  else if (game !== 'memory') setTimeout(() => { if (run === runId && mode === 'live' && !kicked && !queued) say(G.look); }, game === 'mark' ? 4200 : 1500);
+  else if (game !== 'memory') setTimeout(() => { if (run === runId && mode === 'live' && !kicked && !queued) say(moveHint() || G.look); }, (game === 'mark' ? 4200 : 1500) + (fly ? tunnel.ms : 0));
 }
 
 let HOLD = .18, turning = 0, drift = null;   // הכדור יוצא כשהרגל פוגעת בו, ולא ברגע הנגיעה במסך. זמן ההחלטה נמדד מהנגיעה
@@ -343,7 +348,8 @@ function aimStep() {
 
 function tapPlayer(px, py) {
   if (mode === 'quiz') return answer(px, py);
-  if (mode !== 'live' || game === 'memory' || late || queued) return;   // אחרי שנגעת התשובה כבר מוצגת, ולכן אי אפשר להחליף
+  if (mode === 'idle' && tunnel && stage.classList.contains('tunnel')) return next();   // נגיעה במגרש שבפתח
+  if (mode !== 'live' || game === 'memory' || late || queued || fly) return;   // אחרי שנגעת התשובה כבר מוצגת, ולכן אי אפשר להחליף
   let best = null, bd = 66; const v = new THREE.Vector3();
   for (const id of game === 'mark' ? play.away : play.home) {
     const g = players[id].g.position;
@@ -372,7 +378,13 @@ const TAUGHT = 'pitch3d-taught'; let coach = null;
 function coachStep() {
   if (coach.last !== null) coach.turned += Math.abs(angleDiff(yaw, coach.last)); coach.last = yaw;
   if (coach.turned < 1.2 || drag) return;
-  coach = null; store(TAUGHT, 1); $('hand').hidden = true; say('יפה. עכשיו תיגע בחבר כדי למסור');
+  coach = null; store(TAUGHT, 1); $('hand').hidden = true; say(moveHint() || 'יפה. עכשיו תיגע בחבר כדי למסור');
+}
+// פעם אחת, במהלך הראשון שיש בו גם בעיטה או מעבר שחקן. אומר מה אפשר לעשות, לא מה כדאי
+function moveHint() {
+  if (game !== 'pass' || !sc.moves?.length || store('pitch3d-moves')) return '';
+  store('pitch3d-moves', 1); const shot = can('goal'), beat = can('beatL') || can('beatR');
+  return 'אפשר לגעת בחבר' + (shot ? beat ? ', בשער או בחץ שעל הדשא' : ' או בשער' : ' או בחץ שעל הדשא');
 }
 function liveStep(dt) {
   if (coach) { scanStep(dt, 0, play.live('me', 0), play.live('ball', 0)); coachStep(); return aimStep(); }
@@ -642,12 +654,15 @@ function step(dt, real) {
   if (mode === 'live' || mode === 'quiz') {
     if (keys.size) vel = (keys.has('ArrowRight') ? 1 : 0) * 3.4 - (keys.has('ArrowLeft') ? 1 : 0) * 3.4;
     if (!drag) { yaw += vel * dt; vel *= Math.exp(-dt * 7); }
-    mode === 'live' ? liveStep(dt) : quizStep(dt);
+    if (!fly) mode === 'live' ? liveStep(dt) : quizStep(dt);
   }
   if (mode === 'live') {
     const time = t, me = play.live('me', time);
-    drawAll(id => play.live(id, time), dt);
-    eye(me); showMoves(!coach);
+    // בזמן היציאה כולם רצים מהמקום שבו ראית אותם מהמנהרה אל נקודת הפתיחה של המהלך
+    if (fly) { fly.k = Math.min(1, fly.k + dt * 1000 / tunnel.ms); fly.e = smooth(fly.k); }
+    drawAll(fly ? id => { const a = play.live(id, id === 'me' || id === 'ball' ? 0 : fly.t), b = play.live(id, time); return [a[0] + (b[0] - a[0]) * fly.e, a[1] + (b[1] - a[1]) * fly.e]; } : id => play.live(id, time), dt);
+    eye(me); showMoves(!coach && !fly);
+    if (fly) { tunnel.out(cam, fly); if (fly.k === 1) { showTunnel(false); fly = null; stage.classList.remove('fly'); } }
   } else if (mode === 'quiz') {
     drawAll(id => play.live(id, play.T), dt); eye(play.live('me', play.T));
   } else if (mode === 'board') {
@@ -686,10 +701,11 @@ function step(dt, real) {
     cone.position.set(players.me.g.position.x, .05, players.me.g.position.z);
     topCamera(dt);
   } else if (mode === 'idle') {
-    drawAll(id => play.live(id, id === 'me' || id === 'ball' ? 0 : -4000 - performance.now() % 6e5), dt);
+    const u = idleTime(); if (tunnel) yaw = -Math.PI / 2;
+    drawAll(id => play.live(id, id === 'me' || id === 'ball' ? 0 : u), dt);
     const me = play.live('me', 0), base = bearing(me, play.live('ball', 0));
-    yaw = base + .45 + (reduced ? 0 : Math.sin(performance.now() / 4200) * .25);
-    eye(me);
+    if (tunnel) { players.me.g.visible = meRing.visible = mark.visible = false; follow = 0; tunnel.view(cam, reduced ? 0 : performance.now() / 1000); }
+    else { yaw = base + .45 + (reduced ? 0 : Math.sin(performance.now() / 4200) * .25); eye(me); }
   }
   joy += (joyTo - joy) * Math.min(1, dt * 3); stadium.update(performance.now() / 1000, reduced ? 0 : joy);
   sun.target.position.set(cam.position.x + Math.sin(yaw) * 20, 0, cam.position.z - Math.cos(yaw) * 20);
@@ -772,12 +788,13 @@ addEventListener('keydown', e => { if (e.key.startsWith('Arrow')) { keys.add(e.k
 addEventListener('keyup', e => keys.delete(e.key));
 addEventListener('blur', () => keys.clear());
 
-const setPace = real => { pace = real ? 1 : .62; $('real').setAttribute('aria-pressed', real); $('calm').setAttribute('aria-pressed', !real); };
+const setPace = real => { pace = real ? 1 : .62; document.querySelectorAll('[data-pace]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.pace === '1') === real)); $('real').setAttribute('aria-pressed', real); $('calm').setAttribute('aria-pressed', !real); };
 $('calm').onclick = () => setPace(false);
 $('real').onclick = () => setPace(true);
-$('go').onclick = next;
+$('go').onclick = $('out').onclick = next;
+document.querySelectorAll('[data-pace]').forEach(b => { b.onclick = () => setPace(b.dataset.pace === '1'); });
 $('again').onclick = next;
-$('quit').onclick = $('menu').onclick = () => { runId++; $('quit').hidden = $('hand').hidden = true; coach = null; mode = 'idle'; joyTo = 0; crowdLevel(.18); clearBoard(); say(''); pitch = -.06; $('result').hidden = true; $('start').hidden = false; };
+$('quit').onclick = $('menu').onclick = () => { runId++; $('quit').hidden = $('hand').hidden = true; coach = null; mode = 'idle'; joyTo = 0; crowdLevel(.18); clearBoard(); say(''); pitch = -.06; $('result').hidden = true; $('start').hidden = !!tunnel; showTunnel(true); plan(); };
 function pick(g) {
   game = g; $('how').textContent = GAMES[g].how; $('again').textContent = 'עוד אחד';
   document.querySelectorAll('[data-game]').forEach(b => b.setAttribute('aria-pressed', b.dataset.game === g));
@@ -807,20 +824,33 @@ function draw() {
   const id = bag.pop(); store(BAG(game), bag); store(LAST, id);
   return id;
 }
+// המהלך הבא עולה למגרש כבר כשעומדים במנהרה, כדי שהשחקנים לא יתחלפו מול העיניים. הוא יורד מהשק רק כשבאמת משחקים בו
+async function plan() {
+  if (!tunnel || busy) return; busy = true;
+  try {
+    const a = [store(LAST), store(BAG(game))], id = draw(), b = [store(LAST), store(BAG(game))]; store(LAST, a[0]); store(BAG(game), a[1]);
+    const src = await file(id), flip = !!GAMES[game].flip && Math.random() < .5;
+    if (mode === 'idle') { setScenario(flip ? mirror(src) : src); planned = { keep() { store(LAST, b[0]); store(BAG(game), b[1]); } }; }
+  } catch (e) { console.warn(e); }
+  busy = false;
+}
 let busy = false;
 async function next() {
   if (busy) return; busy = true; sound();
   try {
-    const id = draw(), src = await file(id), flip = !!GAMES[game].flip && Math.random() < .5;
-    if (src.id !== sc.id || !!sc.mirrored !== flip) setScenario(flip ? mirror(src) : src);
+    const out = mode === 'idle' && !!tunnel;
+    if (planned && out) planned.keep();
+    else { const id = draw(), src = await file(id), flip = !!GAMES[game].flip && Math.random() < .5; if (src.id !== sc.id || !!sc.mirrored !== flip) setScenario(flip ? mirror(src) : src); }
+    planned = null; players.me.g.visible = meRing.visible = mark.visible = true;
+    if (out && !reduced) { fly = { k: 0, e: 0, t: idleTime(), p: cam.position.clone(), q: cam.quaternion.clone() }; stage.classList.remove('tunnel'); stage.classList.add('fly'); } else showTunnel(false);
     begin();
-  } catch (e) { console.error(e); $('start').hidden = false; $('result').hidden = true; $('how').textContent = 'התרחיש לא נטען. תבדוק את החיבור ותנסה שוב.'; }
+  } catch (e) { console.error(e); showTunnel(false); $('start').hidden = false; $('result').hidden = true; $('how').textContent = 'התרחיש לא נטען. תבדוק את החיבור ותנסה שוב.'; }
   busy = false;
 }
 const NUM = { gk: 1, rb: 2, lb: 3, cb2: 5, cbL: 4, cbR: 5, me: 4, dm: 6, rw: 7, cm1: 8, st: 9, h_st: 9, cm2: 10, am: 10, cm: 8, cb: 5, lw: 11, gkA: 1 };
 const MINE = { CB: 4, FB: 2, DM: 6, CM: 8, AM: 10, WG: 7, ST: 9 };
 function setScenario(a) {
-  if (!a.mirrored) a = structuredClone(a); firstPass(a); if (game !== 'memory') { tightMarks(a); closeUp(a); carryOn(a); }
+  if (!a.mirrored) a = structuredClone(a); firstPass(a); if (game !== 'memory') { tightMarks(a); closeUp(a); clearWay(a); carryOn(a); }
   for (const o of a.options) { aimShot(o.outcome); o.outcome = realPace(o.outcome); } aimShot(a.timeoutOutcome); a.timeoutOutcome = realPace(a.timeoutOutcome);
   const old = { players, discs, rings }; let away = 2;
   if (sc) { aim(null); clearTags(); }
@@ -843,7 +873,7 @@ async function load() {
   const crowd = loadCrowd(), turf = loadTurf(); crowd.catch(() => {}); turf.catch(() => {});
   const [a, b] = await Promise.all([only.startsWith('p3-') ? null : file(only && !only.includes('-m') ? only : 'cb-01'), get('../../content/i18n/he.json'), loadPlayers(), Promise.race([document.fonts.load('400 42px "Secular One"').catch(() => {}), new Promise(ok => setTimeout(ok, 2500))]),
     // המהלכים שנכתבו לתלת ממד (נבנה ב-tools/build-plays.mjs). אם הקובץ לא הגיע, משחקים בששת הראשונים
-    get('./plays.json?v=31').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
+    get('./plays.json?v=32').catch(e => { console.warn(e); return null; })]).then(([a, b, , , p]) => {
       p?.plays.forEach(x => { files[x.id] = Promise.resolve(x); if (!PASSES.includes(x.id)) PASSES.push(x.id); });
       return Promise.all([a || file(PASSES.includes(only) ? only : 'cb-01'), { ...b, ...p?.text.he }]);
     });
@@ -852,6 +882,7 @@ async function load() {
   // הכרטיס הגרפי מכין את הכול ברקע לפני הציור הראשון, כדי שהמסך לא ייתקע
   await Promise.race([renderer.compileAsync(scene, cam).catch(() => {}), new Promise(ok => setTimeout(ok, 5000))]); ready = true; loadSounds();
   loading.tick = null; window.__ready = true; $('title').textContent = GAMES.pass.name; pick('pass'); $('go').disabled = false;
+  tunnel = buildTunnel(scene); $('start').hidden = true; showTunnel(true); await plan();
   poolOf('pass').forEach(id => file(id).catch(() => {}));   // כל המהלכים מראש, כדי שבאמצע המשחק לא תלויים ברשת
 }
 let prev = performance.now();

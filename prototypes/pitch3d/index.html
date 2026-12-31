@@ -17,11 +17,11 @@ if (/SamsungBrowser/i.test(navigator.userAgent)){
   document.documentElement.classList.add("sb");
   document.addEventListener("DOMContentLoaded", function(){
     document.body.insertAdjacentHTML("afterbegin", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="sbMark" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feColorMatrix values="-.886 0 0 0 1  0 -.659 0 0 .824  0 0 -.176 0 .247  0 0 0 1 0"/></filter></svg><canvas id="sbBack" width="1" height="1" aria-hidden="true"></canvas>');
-    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = ({0:"#375229",1:"#2B4C25",2:"#154C24",3:"#003720",4:"#004D1F"})[document.documentElement.getAttribute("data-lg")] || "#375229"; c.fillRect(0, 0, 1, 1);
+    var c = document.getElementById("sbBack").getContext("2d"); c.fillStyle = ({0:"#3F4E29",1:"#354D22",2:"#284D1C",3:"#134D1A",4:"#004E19"})[document.documentElement.getAttribute("data-lg")] || "#3F4E29"; c.fillRect(0, 0, 1, 1);
   });
 }
 </script>
-<meta name="theme-color" content="#375229">
+<meta name="theme-color" content="#3F4E29">
 <link rel="icon" href="data:,">
 <title>Pressure · על המגרש</title>
 <script>
@@ -33,7 +33,7 @@ else if (/[?&]app=/.test(location.search)) history.replaceState(null, "", locati
 // מסך תקלה אחד לכל המקרים, גם כשהקוד הראשי בכלל לא הגיע. שורת הקוד הקטנה עוזרת להבין מצילום מסך מה נכשל
 window.loadFailed = function(text, code, again){
   var $ = function(i){ return document.getElementById(i); };
-  $("start").hidden = false; $("result").hidden = $("quit").hidden = $("hand").hidden = true;
+  $("stage").classList.remove("tunnel", "fly"); $("start").hidden = false; $("result").hidden = $("quit").hidden = $("hand").hidden = true;
   $("title").textContent = "המגרש לא נטען"; $("how").textContent = text; $("code").textContent = "קוד: " + String(code || "?").slice(0, 70);
   $("paces").hidden = $("go").hidden = true; $("retry").hidden = $("code").hidden = false;
   $("retry").onclick = function(){
@@ -49,14 +49,15 @@ addEventListener("error", function(e){
 </script>
 <!-- כל הקבצים יוצאים לדרך ביחד, במקום לחכות אחד לשני. הכתובות חייבות להיות זהות לאלה שבקוד -->
 <link rel="modulepreload" href="lib/three-lite.min.js">
-<link rel="modulepreload" href="logic.js?v=31">
-<link rel="modulepreload" href="players.js?v=31">
-<link rel="modulepreload" href="stadium.js?v=31">
+<link rel="modulepreload" href="logic.js?v=32">
+<link rel="modulepreload" href="players.js?v=32">
+<link rel="modulepreload" href="stadium.js?v=32">
+<link rel="modulepreload" href="tunnel.js?v=32">
 <link rel="preload" as="fetch" crossorigin href="assets/p1-s.glb">
 <link rel="preload" as="fetch" crossorigin href="assets/p2-s.glb">
 <link rel="preload" as="fetch" crossorigin href="assets/heads-s.glb">
 <link rel="preload" as="fetch" crossorigin href="assets/real.json">
-<link rel="preload" as="fetch" crossorigin href="plays.json?v=31">
+<link rel="preload" as="fetch" crossorigin href="plays.json?v=32">
 <link rel="preload" as="fetch" crossorigin href="../../content/i18n/he.json">
 <link rel="preload" as="image" crossorigin href="assets/p1_body.webp">
 <link rel="preload" as="image" crossorigin href="assets/p1_mask.webp">
@@ -83,11 +84,11 @@ addEventListener("error", function(e){
 <style>
 :root{color-scheme:only dark}
 @media (prefers-color-scheme:dark){:root{color-scheme:only dark}}
-html[data-lg="1"]{--board:#2B4C25;--dark:#172B14}
-html[data-lg="2"]{--board:#154C24;--dark:#0B2A13}
-html[data-lg="3"]{--board:#003720;--dark:#00170A}
-html[data-lg="4"]{--board:#004D1F;--dark:#002B0F}
-:root{--board:#375229;--dark:#203119;--chalk:#F2EFE6;--muted:#C5CFC3;--marker:#FFD23F;--on:#1D2A12;--red:#E4573D}
+html[data-lg="1"]{--board:#354D22;--dark:#1E2D13}
+html[data-lg="2"]{--board:#284D1C;--dark:#162C0F}
+html[data-lg="3"]{--board:#134D1A;--dark:#092B0D}
+html[data-lg="4"]{--board:#004E19;--dark:#002B0C}
+:root{--board:#3F4E29;--dark:#252E18;--chalk:#F2EFE6;--muted:#C5CFC3;--marker:#FFD23F;--on:#1D2A12;--red:#E4573D}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--dark);color:var(--chalk);font:600 16px/1.4 Assistant,sans-serif;overscroll-behavior:none}
 #stage{position:fixed;left:0;top:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:0 0}
@@ -146,6 +147,25 @@ button:disabled{opacity:.4;cursor:default}
 #code{font-size:12px;color:var(--muted);text-align:right}
 button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
 @media (max-height:360px),(max-width:360px){h1{font-size:22px}h2{font-size:19px}p{font-size:14px}.panel,#start{gap:7px}.stats b{font-size:21px}button{padding:0 12px;font-size:15px}}
+/* מסך הפתיחה: המנהרה. #start נשאר רק לטעינה ולתקלות, על מסך מלא */
+#stage #start{inset:0;width:auto;max-width:none;align-items:center;text-align:center;background:var(--dark);padding:24px}
+#start .top{flex-direction:column}
+#start .row,#start .main{width:100%;max-width:420px}
+#start #go:disabled,#start:has(#go:disabled) #paces{display:none}
+#door{position:absolute;inset:0;display:none;pointer-events:none;flex-direction:column;justify-content:space-between;align-items:center;padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.tunnel #door{display:flex}
+.tunnel #lens,.tunnel #menu,.fly #hud,.fly #tags,.fly #hand,.fly #lens{display:none!important}
+#door a,#door button{pointer-events:auto}
+#door .home{align-self:flex-end;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:rgba(10,24,18,.65);color:var(--chalk)}
+#door .home svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}
+#door h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.acts{display:flex;flex-direction:column;gap:12px;width:100%;max-width:420px}
+.duo{display:flex;flex:1;background:rgba(10,24,18,.78);border-radius:12px;padding:4px}
+.duo button{flex:1;border:0;min-height:48px;border-radius:9px;font-size:18px;white-space:nowrap}
+.duo button[aria-pressed=true]{border:0;background:var(--chalk);color:var(--dark)}
+#out{flex:1;min-height:60px;font-size:24px;border-radius:12px}
+#door .home:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+@media (orientation:landscape){.acts{flex-direction:row;max-width:620px}#out{min-height:56px}}
 /* גלקסי: ראו ההסבר בראש הקובץ */
 .sb .tag.me,.sb .tag.good,.sb #msg.good,.sb button.main{background:#000;color:#fff;border-color:#000;filter:url(#sbMark)}
 .sb body{background:none}
@@ -178,6 +198,8 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
     <button class="main" id="retry" hidden>לנסות שוב</button>
     <p id="code" dir="ltr" hidden></p>
   </section>
+  <div id="door"><a class="home" href="../app/?home=1" aria-label="לאפליקציה"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg></a><h1>יציאה מלחץ</h1>
+    <div class="acts"><div class="duo" role="group" aria-label="קצב"><button data-pace="0" aria-pressed="true">קצב רגוע</button><button data-pace="1" aria-pressed="false">קצב משחק</button></div><button class="main" id="out">למגרש</button></div></div>
   <section class="panel" id="result" hidden>
     <h2 id="rTitle"></h2>
     <p id="why"></p>
@@ -194,6 +216,6 @@ button:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
   </section>
   <button id="menu" aria-label="תפריט"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </div>
-<script type="module" src="main.js?v=31"></script>
+<script type="module" src="main.js?v=32"></script>
 </body>
 </html>
